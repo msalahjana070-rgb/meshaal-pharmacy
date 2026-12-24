@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تطبيق المدير والمساعد — صيدليات دكتور هاني مشعل (عقد البيانات الموحّد)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #0F1D3A; --blue: #2F7EC0; --blue-dark: #1D3F7C; --gold: #D2AB66;
+    --gold-soft: #FDF3DC; --green: #16986A; --orange: #E08A22; --red: #D94242;
+    --yellow: #D9A10C; --purple: #6B4EA0; --teal: #117A8B;
+    --bg: #E3F2F9; --card: #FFFFFF; --text: #11233B; --muted: #5A7088; --border: #CBE0EE;
+    --font: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+  body {
+    background: linear-gradient(135deg, #0B162C 0%, #172B52 50%, #0F1D3A 100%);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 14px; color: var(--text);
+  }
+  .phone-shell {
+    width: 390px; max-width: 100%; height: 844px; max-height: 96vh; background: var(--bg);
+    border-radius: 30px; border: 4px solid #2A3F66; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+  }
+  .app-header {
+    background: var(--navy); color: #fff; padding: 11px 14px; border-bottom: 3px solid var(--gold);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 66px; flex-shrink: 0;
+  }
+  .hdr-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .hdr-logo { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; flex-shrink: 0; background: var(--navy); }
+  .hdr-titles { line-height: 1.25; min-width: 0; }
+  .hdr-title { font-size: 15.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hdr-sub { font-size: 10.5px; color: var(--gold); font-weight: 600; }
+  .hdr-actions { display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(210,171,102,0.45); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; position: relative;
+  }
+  .notif-dot {
+    position: absolute; top: -4px; left: -4px; background: var(--red); color: #fff;
+    font-size: 10px; font-weight: 800; min-width: 18px; height: 18px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0 4px;
+  }
+  .app-body { flex: 1; overflow-y: auto; padding: 11px 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .screen { display: none; flex-direction: column; gap: 10px; }
+  .screen.active { display: flex; }
+  .login-screen { position: absolute; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column; }
+  .login-screen.hidden { display: none; }
+  .login-hero {
+    background: linear-gradient(180deg, #091326 0%, var(--navy) 100%); padding: 34px 20px 28px;
+    text-align: center; color: #fff; border-bottom: 5px solid var(--gold); border-radius: 0 0 34px 34px;
+  }
+  .login-hero img { width: 102px; height: 102px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,0.4); margin-bottom: 8px; }
+  .login-hero h1 { font-size: 19px; font-weight: 900; }
+  .login-hero p { font-size: 12.5px; color: var(--gold); font-weight: 600; margin-top: 2px; }
+  .login-card {
+    margin: -18px 16px 0; background: #fff; border-radius: 18px; padding: 16px;
+    box-shadow: 0 8px 24px rgba(15,29,58,0.12); display: flex; flex-direction: column; gap: 11px;
+  }
+  .seg-ctrl { display: grid; grid-template-columns: 1fr 1fr; background: #ECF4FA; border-radius: 11px; padding: 4px; gap: 4px; }
+  .seg-btn { border: none; background: transparent; padding: 8px; border-radius: 8px; font-size: 13.5px; font-weight: 800; color: var(--muted); cursor: pointer; min-height: 40px; }
+  .seg-btn.active { background: var(--blue); color: #fff; }
+  .fld-label { font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 3px; display: block; }
+  .fld-input {
+    width: 100%; height: 48px; border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 0 11px; font-size: 14px; font-weight: 600; background: #F8FCFF; color: var(--text); outline: none;
+  }
+  .fld-input:focus { border-color: var(--blue); background: #fff; }
+  .btn-main {
+    width: 100%; min-height: 48px; border: none; border-radius: 11px; font-size: 15px; font-weight: 800;
+    color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-green { background: var(--green); } .btn-blue { background: var(--blue); } .btn-navy { background: var(--navy); }
+  .btn-orange { background: var(--orange); } .btn-red { background: var(--red); }
+  .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .card { background: var(--card); border-radius: 13px; padding: 11px 12px; border: 1px solid rgba(15,29,58,0.06); box-shadow: 0 2px 9px rgba(15,29,58,0.06); }
+  .card-title { font-size: 14px; font-weight: 800; color: var(--navy); display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+  .hero-kpi { background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 100%); color: #fff; border: 2px solid var(--gold); border-radius: 15px; padding: 13px 15px; }
+  .hero-kpi .lbl { font-size: 12.5px; font-weight: 700; opacity: 0.92; display: flex; justify-content: space-between; }
+  .hero-kpi .val { font-size: 26px; font-weight: 900; margin: 3px 0; direction: ltr; text-align: right; }
+  .hero-kpi .val span { color: var(--gold); font-size: 16px; }
+  .hero-kpi .foot { font-size: 11px; opacity: 0.9; display: flex; justify-content: space-between; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-box { background: #fff; border-radius: 12px; padding: 9px 11px; box-shadow: 0 2px 7px rgba(15,29,58,0.06); border-right: 4px solid var(--blue); }
+  .kpi-box.orange { border-right-color: var(--orange); } .kpi-box.red { border-right-color: var(--red); } .kpi-box.green { border-right-color: var(--green); }
+  .kpi-box .k-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .kpi-box .k-val { font-size: 21px; font-weight: 900; color: var(--navy); line-height: 1.2; }
+  .quick-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+  .q-btn { min-height: 48px; border: none; border-radius: 11px; font-size: 12.5px; font-weight: 800; color: #fff; cursor: pointer; }
+  .mod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .mod-tile { background: #fff; border: 1.5px solid #D3E4F0; border-radius: 11px; padding: 9px; display: flex; align-items: center; gap: 7px; cursor: pointer; text-align: right; }
+  .mod-ic { width: 32px; height: 32px; border-radius: 8px; background: #EAF4FB; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .mod-name { font-size: 12px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+  .mod-sub { font-size: 10px; color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .st-1 { background: var(--blue); } .st-2 { background: var(--orange); } .st-3 { background: var(--teal); }
+  .st-4 { background: var(--navy); } .st-5 { background: var(--green); } .st-6 { background: var(--red); }
+  .st-7 { background: var(--yellow); color: #3D2E00; } .st-8 { background: var(--purple); }
+  .chip-row { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip { border: 1.5px solid #BBD5E8; background: #fff; color: var(--navy); border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+  .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .row-card { background: #fff; border-radius: 12px; padding: 9px 11px; border: 1px solid #DDEBF4; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+  .row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .row-title { font-size: 13px; font-weight: 800; color: var(--navy); }
+  .row-meta { font-size: 11px; color: var(--muted); }
+  .row-end { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+  .amt { font-size: 13px; font-weight: 900; color: var(--navy); }
+  .sq-badge { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+  .sq-green { background: #DFF6EC; border: 2px solid var(--green); }
+  .sq-yellow { background: #FFF5D1; border: 2px solid var(--yellow); }
+  .sq-red { background: #FDE5E5; border: 2px solid var(--red); }
+  .perm-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ECF2F7; font-size: 12.5px; font-weight: 700; gap: 8px; }
+  .perm-row:last-child { border-bottom: none; }
+  .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #C1CFD9; border-radius: 999px; cursor: pointer; transition: background 0.18s; }
+  .slider:before { content: ""; position: absolute; width: 18px; height: 18px; right: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 0.18s; }
+  .switch input:checked + .slider { background: var(--green); }
+  .switch input:checked + .slider:before { transform: translateX(-20px); }
+  .bar-track { height: 9px; background: #E9F1F6; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bottom-nav { height: 64px; min-height: 64px; background: #fff; border-top: 2px solid rgba(210,171,102,0.55); display: grid; grid-template-columns: repeat(4, 1fr); flex-shrink: 0; }
+  .nav-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #5C738B; font-size: 11.5px; font-weight: 700; cursor: pointer; position: relative; }
+  .nav-btn .ni { font-size: 18px; line-height: 1; }
+  .nav-btn.active { color: var(--navy); font-weight: 900; }
+  .nav-btn.active::before { content: ""; position: absolute; top: 0; width: 42px; height: 3px; background: var(--gold); border-radius: 0 0 4px 4px; }
+  .sync-strip { background: #E8FBF2; border: 1px solid #6ED3A7; color: #0E6945; border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; }
+  .toast { position: absolute; bottom: 72px; left: 12px; right: 12px; background: var(--navy); color: #fff; border: 1.5px solid var(--gold); padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60; }
+  .toast.show { opacity: 1; }
+  .back-link { background: transparent; border: none; color: var(--blue-dark); font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .modal-ov { position: absolute; inset: 0; background: rgba(9,19,38,0.65); z-index: 80; display: none; align-items: center; justify-content: center; padding: 14px; }
+  .modal-ov.open { display: flex; }
+  .modal-card { background: #fff; border: 2px solid var(--gold); border-radius: 14px; width: 100%; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+</style>
+
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0F1D3A" />
+  <link rel="icon" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+</head>
+<body>
+<div class="phone-shell">
+  <!-- 1. Login -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-hero">
+      <img src="./assets/logo.png" alt="شعار صيدليات دكتور هاني مشعل" />
+      <h1>صيدليات د. هاني مشعل</h1>
+      <p>تطبيق المدير والمساعد — عقد البيانات الموحّد</p>
+    </div>
+    <div class="login-card">
+      <div class="seg-ctrl">
+        <button type="button" class="seg-btn active" data-login-branch="1">الفرع الأول (1)</button>
+        <button type="button" class="seg-btn" data-login-branch="2">الفرع الثاني (2)</button>
+      </div>
+      <div>
+        <label class="fld-label">رقم الموبايل أو اسم المستخدم</label>
+        <input class="fld-input" id="loginUser" value="مدير الصيدلية" />
+      </div>
+      <div>
+        <label class="fld-label">كلمة السر</label>
+        <input type="password" class="fld-input" id="loginPass" value="123456" />
+      </div>
+      <button type="button" class="btn-main btn-green" id="btnLogin">دخول</button>
+      <button type="button" class="back-link" style="justify-content:center;color:var(--blue);" id="btnForgot">نسيت كلمة السر؟</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="hdr-brand">
+      <img class="hdr-logo" src="./assets/logo.png" alt="شعار صيدليات د. هاني مشعل" />
+      <div class="hdr-titles">
+        <div class="hdr-title" id="hdrTitle">صيدليات د. هاني مشعل</div>
+        <div class="hdr-sub" id="hdrSub">branch_id: 1 • manager</div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" class="icon-btn" id="btnOpenNotifs" title="الإشعارات (كل إشعار وسببه ووقته)">
+        <span>🔔</span><span class="notif-dot" id="topBadgeCount">0</span>
+      </button>
+      <button type="button" class="icon-btn" id="btnLogout" title="تغيير الفرع / خروج">⇄</button>
+    </div>
+  </header>
+
+  <main class="app-body">
+    <!-- 2. Home -->
+    <section class="screen active" id="scr-home">
+      <div class="sync-strip">
+        <span>🟢 عقد البيانات المشترك فعّال</span>
+        <span id="homeSyncTime">00:00</span>
+      </div>
+      <div class="hero-kpi">
+        <div class="lbl"><span>مبيعات اليوم</span><span id="homeBranchLbl">الفرع الأول</span></div>
+        <div class="val"><span id="kpiSalesToday">0.00</span> <span>ج.م</span></div>
+        <div class="foot"><span>إجمالي الفرعين: <strong id="kpiSalesAll">0.00</strong> ج.م</span><span id="kpiInvCount">0 فاتورة</span></div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="k-lbl">عدد الفواتير</div><div class="k-val" id="kpiTotalInvs">0</div></div>
+        <div class="kpi-box orange"><div class="k-lbl">الطلبات المعلقة (1–2)</div><div class="k-val" id="kpiPendingCount">0</div></div>
+        <div class="kpi-box red"><div class="k-lbl">أصناف قربت تنتهي</div><div class="k-val" id="kpiExpCount">0</div></div>
+        <div class="kpi-box green"><div class="k-lbl">إشعارات بالسبب</div><div class="k-val" id="kpiNotifCount">0</div></div>
+      </div>
+      <div class="quick-3">
+        <button type="button" class="q-btn" style="background:var(--green);" data-nav="orders">الطلبات</button>
+        <button type="button" class="q-btn" style="background:var(--blue);" data-nav="reports">التقارير</button>
+        <button type="button" class="q-btn" style="background:var(--navy);" data-nav="inventory">المخزون</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>التحكم والربط بالكاشير</span></div>
+        <div class="mod-grid">
+          <button type="button" class="mod-tile" data-nav="cashier"><span class="mod-ic">🖥️</span><span><div class="mod-name">مراقبة الكاشير</div><div class="mod-sub">قفل وتحكم عن بُعد</div></span></button>
+          <button type="button" class="mod-tile" data-nav="notifications"><span class="mod-ic">🔔</span><span><div class="mod-name">الإشعارات</div><div class="mod-sub">السبب والوقت</div></span></button>
+          <button type="button" class="mod-tile" data-nav="perms"><span class="mod-ic">🛡️</span><span><div class="mod-name">الأدوار والصلاحيات</div><div class="mod-sub">6 أدوار معتمدة</div></span></button>
+          <button type="button" class="mod-tile" data-nav="shifts"><span class="mod-ic">💰</span><span><div class="mod-name">الوردية والدرج</div><div class="mod-sub">opened/counted/diff</div></span></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>آخر 5 طلبات</span><button type="button" class="back-link" data-nav="orders">عرض الكل</button></div>
+        <div id="homeLastOrders" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+    </section>
+
+    <!-- 3. Orders (Statuses 1..8) -->
+    <section class="screen" id="scr-orders">
+      <div class="chip-row" id="orderFilterBar"></div>
+      <div id="ordersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <!-- 4. Order Details -->
+    <section class="screen" id="scr-order-details">
+      <button type="button" class="back-link" data-nav="orders">→ رجوع لقائمة الطلبات</button>
+      <div id="orderDetailBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+
+    <!-- 5. Inventory (items + stock joined) -->
+    <section class="screen" id="scr-inventory">
+      <input class="fld-input" id="invSearch" placeholder="ابحث بـ name_ar أو barcode أو item_code..." />
+      <div class="chip-row" id="invFilterBar">
+        <button type="button" class="chip active" data-invf="all">الكل</button>
+        <button type="button" class="chip" data-invf="ok">متوفر</button>
+        <button type="button" class="chip" data-invf="low">قرب يخلص</button>
+        <button type="button" class="chip" data-invf="exp">قرب ينتهي</button>
+      </div>
+      <div id="invList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <!-- 6. Reports -->
+    <section class="screen" id="scr-reports">
+      <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><label class="fld-label">من (YYYY-MM-DD)</label><input type="date" class="fld-input" style="height:40px;font-size:12px;" id="repFrom" /></div>
+        <div><label class="fld-label">إلى (YYYY-MM-DD)</label><input type="date" class="fld-input" style="height:40px;font-size:12px;" id="repTo" /></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+        <div class="kpi-box" style="text-align:center;"><div class="k-lbl">المبيعات</div><div class="k-val" style="font-size:15px;" id="repSales">0.00</div></div>
+        <div class="kpi-box orange" style="text-align:center;"><div class="k-lbl">الفواتير</div><div class="k-val" style="font-size:15px;" id="repInvs">0</div></div>
+        <div class="kpi-box green" style="text-align:center;"><div class="k-lbl">الربح</div><div class="k-val" style="font-size:15px;" id="repProfit">0.00</div></div>
+      </div>
+      <div class="card"><div class="card-title"><span>تفصيل الفرعين (branch_id 1 / 2)</span></div><div id="repBranches"></div></div>
+      <div class="card"><div class="card-title"><span>أكثر 10 أصناف مبيعًا</span></div><div id="repTop10" style="display:flex;flex-direction:column;gap:5px;"></div></div>
+    </section>
+
+    <!-- 7. Notifications (REQUIRED screen 7 with reason & timestamp) -->
+    <section class="screen" id="scr-notifications">
+      <button type="button" class="back-link" data-nav="home">→ رجوع للرئيسية</button>
+      <div class="card" style="background:var(--gold-soft);border-color:var(--gold);font-size:11.5px;font-weight:800;color:#5B410B;">
+        كل إشعار وتغيير حالة موثّق بالسبب والوقت (24 ساعة) والفرع.
+      </div>
+      <div id="notifList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <!-- Cashier Live Link -->
+    <section class="screen" id="scr-cashier">
+      <button type="button" class="back-link" data-nav="home">→ رجوع للرئيسية</button>
+      <div id="cashierCards"></div>
+      <div class="card">
+        <div class="card-title"><span>قيود العقد الإلزامية على الكاشير</span></div>
+        <div class="perm-row"><span>طريقة الدفع: cash فقط (فيزا/محفظة/آجل معطّلين)</span><span class="pill st-5">مفعّل</span></div>
+        <div class="perm-row"><span>منع تعديل السعر أو حذف فاتورة للكاشير</span><span class="pill st-5">مفعّل</span></div>
+        <div class="perm-row"><span>منع عرض صورة الوصفة للكاشير</span><span class="pill st-5">مفعّل</span></div>
+      </div>
+    </section>
+
+    <!-- Roles & Permissions -->
+    <section class="screen" id="scr-perms">
+      <button type="button" class="back-link" data-nav="home">→ رجوع للرئيسية</button>
+      <div class="chip-row" id="roleChips"></div>
+      <div class="card" id="permMatrixCard"></div>
+      <button type="button" class="btn-main btn-green" id="btnSavePerms">حفظ الصلاحيات مع تسجيل السبب</button>
+    </section>
+
+    <!-- Shifts -->
+    <section class="screen" id="scr-shifts">
+      <button type="button" class="back-link" data-nav="home">→ رجوع للرئيسية</button>
+      <div class="seg-ctrl">
+        <button type="button" class="seg-btn active" data-shift-branch="1">الفرع الأول (1)</button>
+        <button type="button" class="seg-btn" data-shift-branch="2">الفرع الثاني (2)</button>
+      </div>
+      <div id="shiftContent" style="display:flex;flex-direction:column;gap:9px;"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-nav="home"><span class="ni">🏠</span><span>الرئيسية</span></button>
+    <button type="button" class="nav-btn" data-nav="orders"><span class="ni">📋</span><span>الطلبات</span></button>
+    <button type="button" class="nav-btn" data-nav="inventory"><span class="ni">📦</span><span>المخزون</span></button>
+    <button type="button" class="nav-btn" data-nav="reports"><span class="ni">📊</span><span>التقارير</span></button>
+  </nav>
+
+  <!-- Mandatory Reason Modal -->
+  <div class="modal-ov" id="reasonModal">
+    <div class="modal-card">
+      <div class="card-title" id="rmTitle" style="margin:0;">أدخل سبب الإجراء (إلزامي)</div>
+      <input class="fld-input" id="rmInput" placeholder="اكتب السبب بوضوح..." />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn-main btn-green" id="rmConfirm" style="min-height:42px;font-size:13.5px;">تأكيد</button>
+        <button type="button" class="btn-main btn-outline" id="rmCancel" style="min-height:42px;font-size:13.5px;">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const CONTRACT_KEY = 'meshaal_contract_v1';
+
+const STATUS_MAP = {
+  1: { label: 'بانتظار التأكيد', cls: 'st-1' },
+  2: { label: 'تمت المراجعة والتجهيز', cls: 'st-2' },
+  3: { label: 'مع المندوب', cls: 'st-3' },
+  4: { label: 'في الطريق', cls: 'st-4' },
+  5: { label: 'تم التسليم', cls: 'st-5' },
+  6: { label: 'ملغي', cls: 'st-6' },
+  7: { label: 'مؤجل', cls: 'st-7' },
+  8: { label: 'معدّل', cls: 'st-8' }
+};
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function time24() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function nowStamp() { return `${todayISO()} ${time24()}`; }
+
+const SEED_ITEMS = [
+  { item_code: '000123', barcode: '6221001234567', name_ar: 'أموكسيسيلين 500', name_en: 'Amoxicillin 500', active_ing: 'Amoxicillin', form: 'كبسولات', strength: '500 مجم', pack_size: 'شريط 10 كبسولات', unit: 'علبة', cost_price: 108.00, sell_price: 138.00, min_stock: 8, requires_rx: 'نعم', controlled: 'لا' },
+  { item_code: '000124', barcode: '6221001234568', name_ar: 'بانادول إكسترا 500', name_en: 'Panadol Extra 500mg', active_ing: 'Paracetamol + Caffeine', form: 'أقراص', strength: '500 مجم', pack_size: 'شريطين 20 قرص', unit: 'علبة', cost_price: 36.00, sell_price: 48.00, min_stock: 15, requires_rx: 'لا', controlled: 'لا' },
+  { item_code: '000125', barcode: '6221001234569', name_ar: 'كتافلام 50 مجم', name_en: 'Cataflam 50mg', active_ing: 'Diclofenac Potassium', form: 'أقراص', strength: '50 مجم', pack_size: 'شريطين 20 قرص', unit: 'علبة', cost_price: 41.00, sell_price: 54.00, min_stock: 10, requires_rx: 'لا', controlled: 'لا' },
+  { item_code: '000126', barcode: '6221001234570', name_ar: 'أوميز 20 مجم', name_en: 'Omez 20mg', active_ing: 'Omeprazole', form: 'كبسولات', strength: '20 مجم', pack_size: 'شريطين 14 كبسولة', unit: 'علبة', cost_price: 47.00, sell_price: 62.00, min_stock: 8, requires_rx: 'لا', controlled: 'لا' },
+  { item_code: '000127', barcode: '6221001234571', name_ar: 'كونكور 5 مجم', name_en: 'Concor 5mg', active_ing: 'Bisoprolol', form: 'أقراص', strength: '5 مجم', pack_size: '3 شرائط 30 قرص', unit: 'علبة', cost_price: 61.00, sell_price: 78.00, min_stock: 10, requires_rx: 'نعم', controlled: 'لا' },
+  { item_code: '000128', barcode: '6221001234572', name_ar: 'بروفين 400 مجم', name_en: 'Brufen 400mg', active_ing: 'Ibuprofen', form: 'أقراص', strength: '400 مجم', pack_size: '3 شرائط 30 قرص', unit: 'علبة', cost_price: 31.00, sell_price: 42.00, min_stock: 12, requires_rx: 'لا', controlled: 'لا' }
+];
+
+const SEED_STOCK = [
+  { item_code: '000123', branch_id: 1, batch_no: 'B26-01', expiry_date: '2027-08-01', qty: 20, reserved: 3 },
+  { item_code: '000123', branch_id: 2, batch_no: 'B26-02', expiry_date: '2027-08-01', qty: 6, reserved: 2 },
+  { item_code: '000124', branch_id: 1, batch_no: 'B26-10', expiry_date: '2027-11-15', qty: 35, reserved: 4 },
+  { item_code: '000124', branch_id: 2, batch_no: 'B26-11', expiry_date: '2027-11-15', qty: 26, reserved: 2 },
+  { item_code: '000125', branch_id: 1, batch_no: 'B26-04', expiry_date: '2026-12-30', qty: 7, reserved: 1 },
+  { item_code: '000125', branch_id: 2, batch_no: 'B26-05', expiry_date: '2026-12-30', qty: 5, reserved: 0 },
+  { item_code: '000126', branch_id: 1, batch_no: 'B26-07', expiry_date: '2027-09-10', qty: 21, reserved: 2 },
+  { item_code: '000126', branch_id: 2, batch_no: 'B26-08', expiry_date: '2027-09-10', qty: 13, reserved: 2 },
+  { item_code: '000127', branch_id: 1, batch_no: 'B26-20', expiry_date: '2027-01-20', qty: 6, reserved: 0 },
+  { item_code: '000127', branch_id: 2, batch_no: 'B26-21', expiry_date: '2027-01-20', qty: 4, reserved: 1 },
+  { item_code: '000128', branch_id: 1, batch_no: 'B26-30', expiry_date: '2027-12-01', qty: 32, reserved: 3 },
+  { item_code: '000128', branch_id: 2, batch_no: 'B26-31', expiry_date: '2027-12-01', qty: 19, reserved: 1 }
+];
+
+const SEED_USERS = [
+  { user_id: 'U-01', name: 'د. هاني مشعل', phone: '01000000001', password_hash: 'HASH_MGR', role: 'manager', branch_id: 1 },
+  { user_id: 'U-02', name: 'د. كريم محمود', phone: '01000000002', password_hash: 'HASH_PH', role: 'pharmacist', branch_id: 1 },
+  { user_id: 'U-03', name: 'كاشير فرع 1', phone: '01000000003', password_hash: 'HASH_C1', role: 'cashier', branch_id: 1 },
+  { user_id: 'U-04', name: 'كاشير فرع 2', phone: '01000000004', password_hash: 'HASH_C2', role: 'cashier', branch_id: 2 },
+  { user_id: 'U-05', name: 'أمين المخزن', phone: '01000000005', password_hash: 'HASH_ST', role: 'storekeeper', branch_id: 1 },
+  { user_id: 'U-06', name: 'المحاسب', phone: '01000000006', password_hash: 'HASH_AC', role: 'accountant', branch_id: 1 },
+  { user_id: 'U-07', name: 'المندوب', phone: '01000000007', password_hash: 'HASH_DL', role: 'delegate', branch_id: 1 }
+];
+
+function defaultDB() {
+  return {
+    items: SEED_ITEMS,
+    stock: SEED_STOCK,
+    users: SEED_USERS,
+    locked: { 1: false, 2: false },
+    next_inv_seq: 1001,
+    invoices: [],
+    orders: [
+      { order_no: 1042, customer_name: 'عميل توضيحي 1', phone: '010--------', address: '--', branch_id: 1, lines: [{ item_code: '000123', qty: 1, price: 138.00 }], total: 138.00, status: 1, created_at: nowStamp(), updated_at: nowStamp(), cancel_reason: '' },
+      { order_no: 1043, customer_name: 'عميل توضيحي 2', phone: '010--------', address: '--', branch_id: 2, lines: [{ item_code: '000124', qty: 2, price: 48.00 }], total: 96.00, status: 2, created_at: nowStamp(), updated_at: nowStamp(), cancel_reason: '' },
+      { order_no: 1044, customer_name: 'عميل توضيحي 3', phone: '010--------', address: '--', branch_id: 1, lines: [{ item_code: '000125', qty: 1, price: 54.00 }], total: 54.00, status: 3, created_at: nowStamp(), updated_at: nowStamp(), cancel_reason: '' },
+      { order_no: 1045, customer_name: 'عميل توضيحي 4', phone: '010--------', address: '--', branch_id: 1, lines: [{ item_code: '000126', qty: 1, price: 62.00 }], total: 62.00, status: 4, created_at: nowStamp(), updated_at: nowStamp(), cancel_reason: '' },
+      { order_no: 1046, customer_name: 'عميل توضيحي 5', phone: '010--------', address: '--', branch_id: 2, lines: [{ item_code: '000127', qty: 1, price: 78.00 }], total: 78.00, status: 5, created_at: nowStamp(), updated_at: nowStamp(), cancel_reason: '' }
+    ],
+    shifts: [
+      { shift_id: 'SH-101', branch_id: 1, user_id: 'U-03', opened_at: nowStamp(), opening_cash: 500.00, closed_at: '', counted_cash: 0.00, expected_cash: 500.00, difference: 0.00 },
+      { shift_id: 'SH-102', branch_id: 2, user_id: 'U-04', opened_at: nowStamp(), opening_cash: 500.00, closed_at: '', counted_cash: 0.00, expected_cash: 500.00, difference: 0.00 }
+    ],
+    notifications: [
+      { id: 'N-1', title: 'تفعيل عقد البيانات المشترك', reason: 'تهيئة الربط الموحّد بين الكاشير وتطبيق المدير', branch_id: 1, user_id: 'U-01', created_at: nowStamp(), type: 'system' }
+    ]
+  };
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(CONTRACT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.stock)) return parsed;
+    }
+  } catch {}
+  return defaultDB();
+}
+function saveDB(db) {
+  try { localStorage.setItem(CONTRACT_KEY, JSON.stringify(db)); } catch {}
+  if (window.MeshaalSync && typeof window.MeshaalSync.push === 'function') window.MeshaalSync.push(db);
+}
+
+let db = loadDB();
+let appBranch = 1;
+let shiftBranch = 1;
+let activeRole = 'manager';
+let orderFilter = 0; // 0 = all, 1..8
+let invFilter = 'all';
+let selectedOrderNo = 1042;
+let reasonCallback = null;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function pushNotif(title, reason, branch_id, type='action') {
+  db.notifications.unshift({ id: 'N-' + Date.now(), title, reason, branch_id, user_id: 'U-01', created_at: nowStamp(), type });
+  db.notifications = db.notifications.slice(0, 60);
+}
+
+function askReason(title, cb) {
+  document.getElementById('rmTitle').textContent = title;
+  document.getElementById('rmInput').value = '';
+  document.getElementById('reasonModal').classList.add('open');
+  reasonCallback = cb;
+}
+
+function availableQty(item_code, branch_id) {
+  const row = db.stock.find(s => s.item_code === item_code && s.branch_id === branch_id);
+  return row ? Math.max(0, Number(row.qty) - Number(row.reserved || 0)) : 0;
+}
+
+function daysToExpiry(iso) {
+  if (!iso) return 999;
+  const diff = (new Date(iso + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 86400000;
+  return Math.round(diff);
+}
+
+function go(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('scr-' + screen);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.nav === screen || (screen === 'order-details' && b.dataset.nav === 'orders'));
+  });
+  const titles = {
+    home: 'صيدليات د. هاني مشعل', orders: 'الطلبات (حالات 1–8)', 'order-details': 'تفاصيل الطلب',
+    inventory: 'المخزون', reports: 'التقارير', notifications: 'الإشعارات',
+    cashier: 'مراقبة الكاشير', perms: 'الأدوار والصلاحيات', shifts: 'الوردية والدرج'
+  };
+  document.getElementById('hdrTitle').textContent = titles[screen] || 'صيدليات د. هاني مشعل';
+  renderAll();
+}
+
+function renderAll() {
+  db = loadDB();
+  document.getElementById('topBadgeCount').textContent = db.notifications.length;
+  document.getElementById('hdrSub').textContent = `branch_id: ${appBranch} • manager`;
+  document.getElementById('homeBranchLbl').textContent = appBranch === 1 ? 'الفرع الأول (1)' : 'الفرع الثاني (2)';
+  document.getElementById('homeSyncTime').textContent = time24();
+
+  const bInvs = db.invoices.filter(i => i.branch_id === appBranch);
+  const sCur = bInvs.reduce((a, b) => a + Number(b.total || 0), 0);
+  const sAll = db.invoices.reduce((a, b) => a + Number(b.total || 0), 0);
+  const expCount = db.stock.filter(s => s.branch_id === appBranch && daysToExpiry(s.expiry_date) <= 60).length;
+
+  document.getElementById('kpiSalesToday').textContent = sCur.toFixed(2);
+  document.getElementById('kpiSalesAll').textContent = sAll.toFixed(2);
+  document.getElementById('kpiInvCount').textContent = `${db.invoices.length} فاتورة`;
+  document.getElementById('kpiTotalInvs').textContent = db.invoices.length;
+  document.getElementById('kpiPendingCount').textContent = db.orders.filter(o => o.status === 1 || o.status === 2).length;
+  document.getElementById('kpiExpCount').textContent = expCount;
+  document.getElementById('kpiNotifCount').textContent = db.notifications.length;
+
+  // Home Last 5 orders
+  document.getElementById('homeLastOrders').innerHTML = db.orders.slice(0,5).map(o => `
+    <div class="row-card" data-open-order="${o.order_no}">
+      <div class="row-main"><div class="row-title">#${o.order_no} — ${o.customer_name}</div><div class="row-meta">branch_id: ${o.branch_id} • ${o.updated_at.slice(11,16)}</div></div>
+      <div class="row-end"><span class="pill ${STATUS_MAP[o.status].cls}">${o.status} · ${STATUS_MAP[o.status].label}</span><span class="amt">${Number(o.total).toFixed(2)} ج.م</span></div>
+    </div>
+  `).join('');
+
+  // Orders Screen
+  document.getElementById('orderFilterBar').innerHTML =
+    `<button type="button" class="chip ${orderFilter===0?'active':''}" data-of="0">الكل</button>` +
+    Object.entries(STATUS_MAP).map(([k,v]) => `<button type="button" class="chip ${orderFilter===+k?'active':''}" data-of="${k}">${k} · ${v.label}</button>`).join('');
+  document.querySelectorAll('[data-of]').forEach(b => { b.onclick = () => { orderFilter = +b.dataset.of; renderAll(); }; });
+  const fo = orderFilter === 0 ? db.orders : db.orders.filter(o => o.status === orderFilter);
+  document.getElementById('ordersList').innerHTML = fo.length ? fo.map(o => `
+    <div class="row-card" data-open-order="${o.order_no}">
+      <div class="row-main"><div class="row-title">طلب #${o.order_no} — ${o.customer_name}</div><div class="row-meta">branch_id: ${o.branch_id} • ${o.created_at}</div></div>
+      <div class="row-end"><span class="pill ${STATUS_MAP[o.status].cls}">${o.status} · ${STATUS_MAP[o.status].label}</span><span class="amt">${Number(o.total).toFixed(2)} ج.م</span></div>
+    </div>
+  `).join('') : `<div class="card" style="text-align:center;color:var(--muted);">لا توجد طلبات بهذه الحالة</div>`;
+  document.querySelectorAll('[data-open-order]').forEach(el => {
+    el.onclick = () => { selectedOrderNo = +el.dataset.openOrder; go('order-details'); };
+  });
+
+  // Order Details (mandatory reason for every status change!)
+  const ord = db.orders.find(o => o.order_no === selectedOrderNo) || db.orders[0];
+  document.getElementById('orderDetailBox').innerHTML = `
+    <div class="card">
+      <div class="card-title"><span>طلب #${ord.order_no}</span><span class="pill ${STATUS_MAP[ord.status].cls}">${ord.status} · ${STATUS_MAP[ord.status].label}</span></div>
+      <div class="row-meta">العميل: ${ord.customer_name} • ${ord.phone}</div>
+      <div class="row-meta">العنوان: ${ord.address} • branch_id: ${ord.branch_id}</div>
+      ${ord.cancel_reason ? `<div class="row-meta" style="color:var(--red);font-weight:800;margin-top:4px;">سبب الإلغاء: ${ord.cancel_reason}</div>` : ''}
+    </div>
+    <div class="card">
+      <div class="card-title"><span>الأصناف (lines[])</span></div>
+      ${ord.lines.map(l => {
+        const it = db.items.find(x => x.item_code === l.item_code);
+        return `<div class="perm-row"><span>${it ? it.name_ar : l.item_code} (×${l.qty})</span><span>${Number(l.price * l.qty).toFixed(2)} ج.م</span></div>`;
+      }).join('')}
+      <div class="perm-row"><strong>الإجمالي (total)</strong><strong>${Number(ord.total).toFixed(2)} ج.م</strong></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" class="btn-main btn-green" data-ost="2">قبول (2)</button>
+      <button type="button" class="btn-main btn-red" data-ost="6">رفض/إلغاء (6)</button>
+      <button type="button" class="btn-main btn-orange" data-ost="4">في الطريق (4)</button>
+      <button type="button" class="btn-main btn-navy" data-ost="5">تسليم (5)</button>
+    </div>
+  `;
+  document.querySelectorAll('[data-ost]').forEach(btn => {
+    btn.onclick = () => {
+      const nextSt = +btn.dataset.ost;
+      askReason(`سبب تحويل الطلب #${ord.order_no} إلى (${STATUS_MAP[nextSt].label})`, reason => {
+        ord.status = nextSt;
+        ord.updated_at = nowStamp();
+        if (nextSt === 6) ord.cancel_reason = reason;
+        pushNotif(`تحديث طلب #${ord.order_no} → ${STATUS_MAP[nextSt].label}`, reason, ord.branch_id);
+        saveDB(db);
+        toast(`تم التحديث مع تسجيل السبب: ${reason}`);
+        renderAll();
+      });
+    };
+  });
+
+  // Inventory (joined from items + stock, displayed = qty - reserved)
+  const q = (document.getElementById('invSearch').value || '').trim().toLowerCase();
+  const invRows = db.items.map(it => {
+    const stRow = db.stock.find(s => s.item_code === it.item_code && s.branch_id === appBranch) || { qty: 0, reserved: 0, expiry_date: '2027-12-31', batch_no: '--' };
+    const avail = Math.max(0, Number(stRow.qty) - Number(stRow.reserved || 0));
+    const days = daysToExpiry(stRow.expiry_date);
+    const kind = days <= 60 ? 'exp' : (avail <= it.min_stock ? 'low' : 'ok');
+    return { ...it, avail, expiry_date: stRow.expiry_date, batch_no: stRow.batch_no, kind };
+  }).filter(r => (invFilter === 'all' || r.kind === invFilter) && (!q || r.name_ar.includes(q) || r.barcode.includes(q) || r.item_code.includes(q)));
+
+  document.getElementById('invList').innerHTML = invRows.map(r => `
+    <div class="row-card" style="cursor:default;">
+      <div style="display:flex;align-items:center;gap:9px;">
+        <div class="sq-badge ${r.kind==='ok'?'sq-green':r.kind==='low'?'sq-yellow':'sq-red'}"></div>
+        <div class="row-main">
+          <div class="row-title">${r.name_ar} <span style="color:var(--muted);font-size:10.5px;">#${r.item_code}</span></div>
+          <div class="row-meta">المتاح: ${r.avail} • حد الطلب: ${r.min_stock} • الانتهاء: ${r.expiry_date}</div>
+        </div>
+      </div>
+      <span class="pill ${r.kind==='ok'?'st-5':r.kind==='low'?'st-7':'st-6'}">${r.kind==='ok'?'متوفر':r.kind==='low'?'قرب يخلص':'قرب ينتهي'}</span>
+    </div>
+  `).join('');
+
+  // Reports
+  let profitSum = 0;
+  const itemCounts = {};
+  db.invoices.forEach(inv => {
+    (inv.lines || []).forEach(l => {
+      const it = db.items.find(x => x.item_code === l.item_code);
+      if (it) profitSum += (Number(l.unit_price) - Number(it.cost_price)) * Number(l.qty);
+      itemCounts[l.item_code] = (itemCounts[l.item_code] || 0) + Number(l.qty);
+    });
+  });
+  document.getElementById('repSales').textContent = sAll.toFixed(2);
+  document.getElementById('repInvs').textContent = db.invoices.length;
+  document.getElementById('repProfit').textContent = profitSum.toFixed(2);
+
+  const s1 = db.invoices.filter(i => i.branch_id === 1).reduce((a,b)=>a+Number(b.total||0),0);
+  const s2 = db.invoices.filter(i => i.branch_id === 2).reduce((a,b)=>a+Number(b.total||0),0);
+  const mx = Math.max(1, s1, s2);
+  document.getElementById('repBranches').innerHTML = `
+    <div style="margin-bottom:7px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;"><span>الفرع الأول (1)</span><span>${s1.toFixed(2)} ج.م</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(6,(s1/mx)*100)}%;background:var(--blue);"></div></div></div>
+    <div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;"><span>الفرع الثاني (2)</span><span>${s2.toFixed(2)} ج.م</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(6,(s2/mx)*100)}%;background:var(--gold);"></div></div></div>
+  `;
+  const ranked = db.items.map(it => ({ name: it.name_ar, qty: itemCounts[it.item_code] || 0 })).sort((a,b)=>b.qty-a.qty).slice(0,10);
+  document.getElementById('repTop10').innerHTML = ranked.map((r,i)=>`<div class="perm-row" style="padding:4px 0;"><span>${i+1}. ${r.name}</span><span>${r.qty} وحدة</span></div>`).join('');
+
+  // Notifications
+  document.getElementById('notifList').innerHTML = db.notifications.map(n => `
+    <div class="row-card" style="cursor:default;border-right:4px solid var(--gold);">
+      <div class="row-main">
+        <div class="row-title">${n.title}</div>
+        <div class="row-meta">السبب: ${n.reason}</div>
+        <div class="row-meta">branch_id: ${n.branch_id} • ${n.created_at}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Cashier Monitor
+  document.getElementById('cashierCards').innerHTML = [1,2].map(bn => {
+    const lk = !!(db.locked && db.locked[bn]);
+    return `
+      <div class="card" style="margin-bottom:8px;border-right:4px solid ${lk?'var(--red)':'var(--green)'};">
+        <div class="card-title"><span>🖥️ كمبيوتر فرع ${bn}</span><span class="pill ${lk?'st-6':'st-5'}">${lk?'مقفول':'متصل لحظيًا'}</span></div>
+        <div class="row-meta">فواتير محفوظة: ${db.invoices.filter(i=>i.branch_id===bn).length}</div>
+        <button type="button" class="btn-main ${lk?'btn-green':'btn-red'}" style="min-height:42px;font-size:13px;margin-top:8px;" data-lock="${bn}">${lk?'فتح الكاشير':'قفل مؤقت بسبب'}</button>
+      </div>
+    `;
+  }).join('');
+  document.querySelectorAll('[data-lock]').forEach(btn => {
+    btn.onclick = () => {
+      const bn = +btn.dataset.lock;
+      const next = !db.locked[bn];
+      askReason(next ? `سبب قفل كاشير فرع ${bn}` : `سبب فتح كاشير فرع ${bn}`, reason => {
+        db.locked[bn] = next;
+        pushNotif(`${next?'قفل':'فتح'} كاشير فرع ${bn}`, reason, bn);
+        saveDB(db); toast(`تم ${next?'القفل':'الفتح'} مع تسجيل السبب`); renderAll();
+      });
+    };
+  });
+
+  // Roles
+  const roleKeys = ['manager','pharmacist','cashier','storekeeper','accountant','delegate'];
+  document.getElementById('roleChips').innerHTML = roleKeys.map(r => `<button type="button" class="chip ${activeRole===r?'active':''}" data-r="${r}">${r}</button>`).join('');
+  document.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { activeRole = b.dataset.r; renderAll(); }; });
+  const rUsers = db.users.filter(u => u.role === activeRole);
+  document.getElementById('permMatrixCard').innerHTML = `
+    <div class="card-title"><span>الدور: ${activeRole}</span></div>
+    <div class="row-meta" style="margin-bottom:6px;">المستخدمون: ${rUsers.map(u=>u.name).join('، ') || '—'}</div>
+    <div class="perm-row"><span>تعديل الأسعار</span><span class="pill ${activeRole==='manager'?'st-5':'st-6'}">${activeRole==='manager'?'مسموح':'ممنوع'}</span></div>
+    <div class="perm-row"><span>حذف الفواتير</span><span class="pill ${activeRole==='manager'?'st-5':'st-6'}">${activeRole==='manager'?'مسموح':'ممنوع'}</span></div>
+    <div class="perm-row"><span>عرض صورة الوصفة</span><span class="pill ${['pharmacist','manager'].includes(activeRole)?'st-5':'st-6'}">${['pharmacist','manager'].includes(activeRole)?'مسموح':'ممنوع'}</span></div>
+  `;
+
+  // Shifts
+  const sh = db.shifts.find(s => s.branch_id === shiftBranch) || db.shifts[0];
+  document.getElementById('shiftContent').innerHTML = `
+    <div class="hero-kpi">
+      <div class="lbl"><span>shift_id: ${sh.shift_id}</span><span>branch_id: ${shiftBranch}</span></div>
+      <div class="val">${Number(sh.expected_cash).toFixed(2)} <span>ج.م</span></div>
+      <div class="foot"><span>opening_cash: ${Number(sh.opening_cash).toFixed(2)}</span><span>${sh.closed_at?'مغلقة':'مفتوحة'}</span></div>
+    </div>
+    <div class="card">
+      <div class="perm-row"><span>counted_cash</span><span>${Number(sh.counted_cash).toFixed(2)} ج.م</span></div>
+      <div class="perm-row"><span>difference</span><span>${Number(sh.difference).toFixed(2)} ج.م</span></div>
+    </div>
+  `;
+}
+
+// Events
+document.querySelectorAll('[data-login-branch]').forEach(b => {
+  b.onclick = () => {
+    appBranch = +b.dataset.loginBranch;
+    document.querySelectorAll('[data-login-branch]').forEach(x => x.classList.toggle('active', x === b));
+  };
+});
+document.getElementById('btnLogin').onclick = () => {
+  document.getElementById('loginScreen').classList.add('hidden');
+  renderAll();
+};
+document.getElementById('btnForgot').onclick = () => toast('تم إرسال طلب استعادة كلمة السر لإدارة النظام');
+document.getElementById('btnLogout').onclick = () => document.getElementById('loginScreen').classList.remove('hidden');
+document.getElementById('btnOpenNotifs').onclick = () => go('notifications');
+document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
+document.querySelectorAll('[data-invf]').forEach(b => {
+  b.onclick = () => {
+    invFilter = b.dataset.invf;
+    document.querySelectorAll('[data-invf]').forEach(x => x.classList.toggle('active', x === b));
+    renderAll();
+  };
+});
+document.getElementById('invSearch').addEventListener('input', renderAll);
+document.getElementById('btnSavePerms').onclick = () => {
+  askReason(`سبب تحديث صلاحيات ${activeRole}`, reason => {
+    pushNotif(`تحديث صلاحيات (${activeRole})`, reason, appBranch);
+    saveDB(db); toast('تم الحفظ وتسجيل السبب'); renderAll();
+  });
+};
+document.querySelectorAll('[data-shift-branch]').forEach(b => {
+  b.onclick = () => {
+    shiftBranch = +b.dataset.shiftBranch;
+    document.querySelectorAll('[data-shift-branch]').forEach(x => x.classList.toggle('active', x === b));
+    renderAll();
+  };
+});
+document.getElementById('rmCancel').onclick = () => { document.getElementById('reasonModal').classList.remove('open'); reasonCallback = null; };
+document.getElementById('rmConfirm').onclick = () => {
+  const val = document.getElementById('rmInput').value.trim();
+  if (!val) { toast('السبب إلزامي ولا يمكن تركه فارغاً'); return; }
+  document.getElementById('reasonModal').classList.remove('open');
+  if (reasonCallback) { const fn = reasonCallback; reasonCallback = null; fn(val); }
+};
+window.addEventListener('storage', e => { if (e.key === CONTRACT_KEY) renderAll(); });
+
+document.getElementById('repFrom').value = todayISO();
+document.getElementById('repTo').value = todayISO();
+renderAll();
+</script>
+<script src="./firebase-config.js"></script>
+<script src="./cloud-sync.js"></script>
+<script>
+if (window.MeshaalSync && typeof window.MeshaalSync.init === 'function') {
+  window.MeshaalSync.init(function (remoteDb) {
+    if (remoteDb && Array.isArray(remoteDb.items)) {
+      db = remoteDb;
+      try { renderAll(); } catch (e) {}
+    }
+  });
+}
+</script>
+</body>
+</html>

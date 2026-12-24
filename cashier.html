@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>صيدليات دكتور هاني مشعل — واجهة الكاشير (الفرع الأول والثاني)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --dark-bar: #0F1D3A;
+    --dark-pill: #001925;
+    --active-green: #0D9169;
+    --header-right: #1D3F7C;
+    --header-mid: #2E6DBA;
+    --header-left: #1B4E93;
+    --gold: #D2AB66;
+    --gold-light: #F5DF9D;
+    --bg-light: #E3F2F9;
+    --panel-bg: #E4F3FA;
+    --sidebar-top: #7DB8E0;
+    --sidebar-mid: #3A85BF;
+    --sidebar-bot: #1F5B94;
+    --cyan-bar: #36A0DC;
+    --cyan-bar-dark: #2583BF;
+    --tab-active: #FFF4C7;
+    --tab-inactive: #679BC2;
+    --btn-green: #16986A;
+    --btn-green-hover: #0F7F57;
+    --btn-blue: #2F7EC0;
+    --rem-bg: #FDF2DE;
+    --rem-border: #E5BA6D;
+    --count-blue: #3881C5;
+    --border-soft: #9BC3DF;
+    --text-dark: #10243E;
+    --text-muted: #425B76;
+    --danger: #D94848;
+    --font-main: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+    --row-pad: 7px;
+    --row-font: 12.5px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-main);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-light);
+    color: var(--text-dark);
+    font-size: 13px;
+    user-select: none;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* 1. Top Dark System Bar */
+  .top-system-bar {
+    height: 48px;
+    min-height: 48px;
+    background: linear-gradient(90deg, #091326 0%, var(--dark-bar) 50%, #0C1A35 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    z-index: 20;
+  }
+
+  .sys-brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    text-align: right;
+  }
+  .sys-brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0;
+    color: #fff;
+  }
+  .sys-brand-sub {
+    font-size: 10.5px;
+    color: #9FB7D6;
+    font-weight: 500;
+  }
+
+  .sys-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(13, 145, 105, 0.16);
+    border: 1px solid rgba(22, 189, 134, 0.45);
+    color: #5CF2C2;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .branch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(180deg, #10A77A 0%, var(--active-green) 100%);
+    color: #fff;
+    border: 1px solid #3CE0AC;
+    padding: 5px 15px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(13,145,105,0.35);
+    transition: transform 0.12s, filter 0.15s;
+  }
+  .branch-pill:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .branch-pill.b2 {
+    background: linear-gradient(180deg, #10A77A 0%, #0A7B64 100%);
+    border-color: #6CF0C8;
+  }
+  .branch-switch-hint {
+    font-size: 10px;
+    opacity: 0.85;
+    background: rgba(0,0,0,0.22);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  /* 2. Royal Blue Header */
+  .main-header {
+    height: 68px;
+    min-height: 68px;
+    background: linear-gradient(90deg, var(--header-left) 0%, var(--header-mid) 50%, var(--header-right) 100%);
+    border-bottom: 3.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    position: relative;
+    box-shadow: 0 3px 10px rgba(15, 29, 58, 0.25);
+    z-index: 15;
+  }
+
+  .header-right-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(8, 22, 48, 0.5);
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 5px 16px 5px 10px;
+    color: #fff;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.3);
+  }
+  .header-right-badge .inv-title {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.2px;
+  }
+  .header-right-badge .branch-tag {
+    background: linear-gradient(180deg, #274D86 0%, #16305B 100%);
+    border: 1px solid rgba(255,255,255,0.45);
+    padding: 2px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #F4F9FF;
+  }
+
+  .header-center-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    position: relative;
+  }
+
+  .capsules-icon {
+    width: 44px;
+    height: 44px;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.35));
+  }
+
+  .brand-center-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .brand-gold-pill {
+    background: linear-gradient(180deg, #102B54 0%, #0A1D3D 100%);
+    border: 2px solid var(--gold);
+    color: var(--gold-light);
+    font-size: 18px;
+    font-weight: 800;
+    padding: 2px 30px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    line-height: 1.3;
+  }
+
+  .brand-sub-pill {
+    background: linear-gradient(180deg, #4293D7 0%, #2468AC 100%);
+    border: 1.5px solid #B6E1FF;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 22px;
+    border-radius: 999px;
+    margin-top: -5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+  }
+
+  .header-left-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-plus-deco {
+    color: rgba(173, 214, 255, 0.55);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .logo-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--gold);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+    background: #0F1D3A;
+  }
+
+  /* 3. Workspace Body (Sidebar Left + Main Right in RTL) */
+  .workspace-body {
+    flex: 1;
+    display: flex;
+    flex-direction: row-reverse; /* puts sidebar on the LEFT */
+    min-height: 0;
+    overflow: hidden;
+    background: var(--bg-light);
+  }
+
+  /* Left Vertical Toolbar */
+  .left-sidebar {
+    width: 118px;
+    min-width: 118px;
+    background: linear-gradient(180deg, #98C6E4 0%, #7BB0D8 100%);
+    border-right: 2px solid #6099C2;
+    padding: 6px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+  }
+
+  .side-btn {
+    width: 100%;
+    border: 1.5px solid #B5DBF5;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #4B9AD4 0%, #246DA9 55%, #1D5C93 100%);
+    color: #fff;
+    padding: 5px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.35);
+    transition: transform 0.08s, filter 0.12s;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .side-btn:hover { filter: brightness(1.1); }
+  .side-btn:active { transform: scale(0.97); }
+  .side-btn.tall { min-height: 46px; }
+  .side-btn.compact {
+    min-height: 24px;
+    padding: 3px 6px;
+    flex-direction: row;
+    justify-content: center;
+    font-size: 10.5px;
+    border-radius: 6px;
+  }
+  .side-btn.restore-btn {
+    background: linear-gradient(180deg, #3DA3D6 0%, #1F6E9C 100%);
+  }
+  .side-btn .ic-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .ic-green { background: #26C16C; color: #fff; border: 1.5px solid #A4F7C7; }
+  .ic-red { background: #4F7C9E; color: #E2F1FC; border: 1.5px solid #B7D8EF; }
+
+  /* Main Content Area */
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding: 14px 10px 8px;
+    gap: 5px;
+    position: relative;
+  }
+
+  /* Upper Invoice Card */
+  .invoice-card {
+    background: linear-gradient(180deg, #EEF7FC 0%, var(--panel-bg) 100%);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 7px 10px 8px;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(29, 63, 124, 0.08);
+  }
+
+  .card-corner-label {
+    position: absolute;
+    top: -11px;
+    right: 12px;
+    background: linear-gradient(180deg, #274D86 0%, #1A3666 100%);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 12px;
+    border-radius: 5px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+  }
+
+  .inv-row-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+    margin-bottom: 6px;
+  }
+
+  .field-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dark);
+    white-space: nowrap;
+  }
+
+  .f-box, .f-select, .f-input {
+    height: 29px;
+    background: #fff;
+    border: 1.5px solid #96BBD8;
+    border-radius: 5px;
+    padding: 0 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #163050;
+    display: inline-flex;
+    align-items: center;
+    outline: none;
+  }
+  .f-input:focus, .f-select:focus { border-color: #2678C4; box-shadow: 0 0 0 2px rgba(38,120,196,0.18); }
+  .f-code { min-width: 34px; justify-content: center; background: #F5FAFD; }
+  .f-wide { min-width: 155px; }
+  .f-dots {
+    width: 28px;
+    height: 29px;
+    background: linear-gradient(180deg, #E2F1FC 0%, #C3E0F4 100%);
+    border: 1.5px solid #96BBD8;
+    border-radius: 5px;
+    font-weight: 900;
+    cursor: pointer;
+    color: #1A3666;
+  }
+  .f-dots:hover { filter: brightness(0.95); }
+
+  .inv-row-mid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .radio-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .radio-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1A324D;
+  }
+  .radio-opt input[type="radio"] {
+    accent-color: #18A160;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  .pay-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .paid-input {
+    width: 82px;
+    text-align: left;
+    direction: ltr;
+  }
+  .rem-badge {
+    height: 29px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--rem-bg);
+    border: 1.5px solid var(--rem-border);
+    color: #B46910;
+    border-radius: 5px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  /* Summary Table */
+  .summary-table-wrap {
+    border: 1.5px solid #91B8D6;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .summary-table th {
+    background: linear-gradient(180deg, #E2EEF6 0%, #CEE1EE 100%);
+    border-left: 1px solid #ADCBE0;
+    border-bottom: 1.5px solid #91B8D6;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 6px;
+    color: #173350;
+  }
+  .summary-table th:last-child, .summary-table td:last-child { border-left: none; }
+  .summary-table td {
+    border-left: 1px solid #D4E4F0;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    height: 30px;
+    padding: 2px 6px;
+  }
+  .summary-count-cell {
+    background: linear-gradient(180deg, #3D88CB 0%, #266AA9 100%);
+    color: #fff;
+    font-size: 14px !important;
+  }
+  .summary-inline-input {
+    width: 100%;
+    height: 24px;
+    border: none;
+    outline: none;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #173350;
+    background: transparent;
+  }
+  .summary-notes-input {
+    text-align: right;
+    font-weight: 600;
+    color: #415972;
+  }
+
+  /* Middle Tabs + Status Strip */
+  .tabs-status-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 2px;
+    min-height: 32px;
+  }
+
+  .tabs-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+  }
+
+  .tab-btn {
+    padding: 4px 20px;
+    border-radius: 9px 9px 0 0;
+    border: 1.5px solid #80ABC8;
+    border-bottom: none;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter 0.12s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(180deg, #FFF8DC 0%, var(--tab-active) 100%);
+    color: #5C4308;
+    border-color: #D4B45C;
+  }
+  .tab-btn.inactive {
+    background: linear-gradient(180deg, #77A9CE 0%, var(--tab-inactive) 100%);
+    color: #fff;
+  }
+  .tab-btn:hover { filter: brightness(1.04); }
+
+  .shift-status {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #26415E;
+    padding-bottom: 4px;
+    padding-left: 6px;
+  }
+
+  /* Lower Items Panel */
+  .items-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border: 2px solid #2A92CE;
+    border-radius: 8px 0 8px 8px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(29, 63, 124, 0.12);
+  }
+
+  .items-panel-header {
+    height: 29px;
+    min-height: 29px;
+    background: linear-gradient(90deg, var(--cyan-bar-dark) 0%, var(--cyan-bar) 60%, #4FB0E6 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .win-ctrls {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .win-btn {
+    width: 17px;
+    height: 17px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: 900;
+  }
+  .win-btn.close { background: #E14D4D; border-color: #FFA3A3; }
+  .win-btn:hover { filter: brightness(1.15); }
+
+  /* Barcode / Search Bar */
+  .scan-toolbar {
+    background: linear-gradient(180deg, #E8F5FC 0%, #D9EEF9 100%);
+    border-bottom: 1.5px solid #9EC7E3;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .scan-input-wrap {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .scan-input-wrap svg {
+    position: absolute;
+    right: 10px;
+    width: 17px;
+    height: 17px;
+    color: #3B739E;
+    pointer-events: none;
+  }
+  .scan-input {
+    width: 100%;
+    height: 36px;
+    background: #fff;
+    border: 1.5px solid #6BA4CC;
+    border-radius: 7px;
+    padding: 0 36px 0 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #10243E;
+    outline: none;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .scan-input:focus {
+    border-color: #1580D8;
+    box-shadow: 0 0 0 3px rgba(21,128,216,0.18);
+  }
+
+  .drug-dropdown {
+    height: 36px;
+    background: linear-gradient(180deg, #3D93D4 0%, #256DB0 100%);
+    color: #fff;
+    border: 1.5px solid #75B8EA;
+    border-radius: 7px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+    min-width: 150px;
+  }
+  .drug-dropdown option {
+    background: #fff;
+    color: #10243E;
+    font-weight: 600;
+  }
+
+  .scan-test-btn {
+    height: 36px;
+    background: linear-gradient(180deg, #21AD78 0%, var(--btn-green) 100%);
+    color: #fff;
+    border: 1.5px solid #59D9A7;
+    border-radius: 7px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(13,145,105,0.25);
+  }
+  .scan-test-btn:hover { background: var(--btn-green-hover); }
+
+  .scan-toast {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    background: #E8FBF2;
+    border: 1.5px solid #48C78E;
+    color: #0F6E47;
+    border-radius: 7px;
+    padding: 0 10px;
+    height: 36px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .scan-toast.show { display: inline-flex; }
+
+  /* 12-Column Table */
+  .table-scroll {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+    background: #fff;
+  }
+
+  .pos-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+  }
+  .pos-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: linear-gradient(180deg, #ECF3F7 0%, #D9E6EF 100%);
+    border-left: 1px solid #B5CBD9;
+    border-bottom: 1.5px solid #8FB2CA;
+    padding: 7px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #16304C;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .pos-table thead th:last-child { border-left: none; }
+
+  .pos-table tbody tr {
+    border-bottom: 1px solid #DCE8F2;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .pos-table tbody tr:hover { background: #F0F8FD; }
+  .pos-table tbody tr.selected { background: #FFF7D6; }
+
+  .pos-table tbody td {
+    padding: var(--row-pad) 6px;
+    font-size: var(--row-font);
+    font-weight: 700;
+    text-align: center;
+    border-left: 1px solid #E5EEF5;
+    color: #1A3047;
+    vertical-align: middle;
+  }
+  .pos-table tbody td:last-child { border-left: none; }
+
+  .unit-select {
+    height: 26px;
+    border: 1px solid #9EC0DA;
+    border-radius: 5px;
+    padding: 0 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #F6FBFF;
+    color: #14365B;
+    cursor: pointer;
+  }
+
+  .item-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: right;
+  }
+  .item-names {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .item-ar { font-weight: 800; color: #0F2B4C; }
+  .item-en { font-size: 10.5px; color: #56708A; direction: ltr; text-align: right; }
+
+  .qty-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #EFF6FB;
+    border: 1px solid #B5D2E8;
+    border-radius: 5px;
+    padding: 1px 4px;
+  }
+  .qty-btn {
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 4px;
+    background: #fff;
+    color: #1C4B7A;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+  }
+  .qty-btn:hover { background: #2E6DBA; color: #fff; }
+  .qty-val { min-width: 18px; text-align: center; font-weight: 800; }
+
+  .profit-text { color: #0E8A58; }
+  .exp-soon { color: #C95B12; font-weight: 800; }
+  .branch-loc { font-size: 11px; color: #36506B; white-space: nowrap; }
+
+  /* Empty State */
+  .empty-state {
+    position: absolute;
+    inset: 42px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #6B849E;
+    text-align: center;
+    padding: 20px;
+    pointer-events: none;
+  }
+  .empty-state.hidden { display: none; }
+  .empty-qr {
+    width: 48px;
+    height: 48px;
+    opacity: 0.22;
+    margin-bottom: 8px;
+  }
+  .empty-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #546F8A;
+    margin-bottom: 4px;
+  }
+  .empty-sub {
+    font-size: 12px;
+    color: #7D95AD;
+  }
+
+  /* Alternatives View */
+  .alt-view {
+    display: none;
+    flex: 1;
+    overflow: auto;
+    padding: 14px;
+    background: #F6FBFE;
+  }
+  .alt-view.active { display: block; }
+  .alt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .alt-card {
+    background: #fff;
+    border: 1.5px solid #B6D4E8;
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 1px 4px rgba(15,29,58,0.06);
+  }
+  .alt-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+    color: #14365B;
+  }
+  .alt-meta { font-size: 11.5px; color: #526D87; }
+  .alt-add-btn {
+    margin-top: 6px;
+    background: #2374B8;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .alt-add-btn:hover { background: #195A91; }
+
+  /* Modal Overlay */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 19, 38, 0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 440px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  }
+  .modal-head {
+    background: linear-gradient(90deg, var(--header-left), var(--header-right));
+    color: #fff;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .modal-close {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 900;
+  }
+  .modal-body {
+    padding: 14px;
+    max-height: 70vh;
+    overflow-y: auto;
+    font-size: 13px;
+  }
+  .modal-btn {
+    background: var(--active-green);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .receipt-paper {
+    font-family: monospace;
+    background: #FCFDFD;
+    border: 1px dashed #8FA6BA;
+    padding: 12px;
+    border-radius: 6px;
+    line-height: 1.7;
+    text-align: center;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .calc-key {
+    height: 40px;
+    border: 1px solid #B5CEE0;
+    border-radius: 6px;
+    background: #EFF6FC;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .calc-key.op { background: #2D6CB2; color: #fff; border-color: #215188; }
+  .calc-display {
+    width: 100%;
+    height: 44px;
+    border: 1.5px solid #8BB2D1;
+    border-radius: 6px;
+    text-align: left;
+    direction: ltr;
+    font-size: 20px;
+    font-weight: 800;
+    padding: 0 10px;
+    background: #F7FBFF;
+  }
+
+  .notice-toast {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    background: #0F1D3A;
+    color: #fff;
+    border: 1.5px solid var(--gold);
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 200;
+  }
+  .notice-toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 980px) {
+    html, body { overflow: auto; }
+    .app-shell { height: auto; min-height: 100vh; }
+    .scan-toolbar { flex-wrap: wrap; }
+    .left-sidebar { width: 92px; min-width: 92px; }
+    .header-center-wrap { display: none; }
+  }
+
+  .lock-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 19, 38, 0.88);
+    color: #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 300;
+    text-align: center;
+    padding: 20px;
+  }
+  .lock-overlay.show { display: flex; }
+  .lock-overlay h2 { font-size: 22px; color: #F5DF9D; }
+  .req-approve-btn {
+    height: 36px;
+    background: linear-gradient(180deg, #E89A2C 0%, #C97614 100%);
+    color: #fff;
+    border: 1.5px solid #FFD089;
+    border-radius: 7px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .req-approve-btn:hover { filter: brightness(1.08); }
+</style>
+
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0F1D3A" />
+  <link rel="icon" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+
+  <style>
+    @media print {
+      @page { size: 80mm auto; margin: 2mm; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- 1. Top Dark System Bar -->
+  <header class="top-system-bar">
+    <div class="sys-brand">
+      <span class="sys-brand-title">صيدليات هاني مشعل</span>
+      <span class="sys-brand-sub">صيدليات هاني مشعل - واجهة الكاشير</span>
+    </div>
+    <div class="sys-controls">
+      <div class="status-pill" title="حالة المزامنة بين الفرعين">
+        <span>📡</span>
+        <span>متصل لحظيًا</span>
+      </div>
+      <button type="button" class="branch-pill" id="branchSwitchBtn" title="اضغط للتبديل بين كمبيوتر فرع 1 وكمبيوتر فرع 2">
+        <span>🖥️</span>
+        <span id="topBranchLabel">كمبيوتر فرع 1</span>
+        <span class="branch-switch-hint">تبديل الفرع</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. Royal Blue Header -->
+  <section class="main-header">
+    <div class="header-right-badge">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+      </svg>
+      <span class="inv-title">فاتورة</span>
+      <span class="branch-tag" id="headerBranchBadge">الفرع الأول</span>
+    </div>
+
+    <div class="header-center-wrap">
+      <svg class="capsules-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <g transform="rotate(-35 32 32)">
+          <rect x="18" y="14" width="28" height="16" rx="8" fill="#E9435A"/>
+          <path d="M32 14h6a8 8 0 0 1 0 16h-6z" fill="#FFFFFF"/>
+        </g>
+        <g transform="rotate(30 34 36)">
+          <rect x="14" y="28" width="28" height="16" rx="8" fill="#2CB77E"/>
+          <path d="M28 28h6a8 8 0 0 1 0 16h-6z" fill="#63D8FF"/>
+        </g>
+      </svg>
+      <div class="brand-center-stack">
+        <div class="brand-gold-pill">صيدليات هاني مشعل</div>
+        <div class="brand-sub-pill">فاتورة البيع</div>
+      </div>
+    </div>
+
+    <div class="header-left-logo">
+      <span class="header-plus-deco">+</span>
+      <img class="logo-circle" src="./assets/logo.png" alt="شعار صيدليات دكتور هاني مشعل" />
+    </div>
+  </section>
+
+  <!-- 3. Workspace Body -->
+  <div class="workspace-body">
+    <!-- Left Vertical Sidebar Toolbar (Exact Order) -->
+    <aside class="left-sidebar" aria-label="أدوات الفاتورة">
+      <button type="button" class="side-btn tall" data-action="new">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <span>جديد</span>
+      </button>
+      <button type="button" class="side-btn tall" data-action="save">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>حفظ</span>
+      </button>
+      <button type="button" class="side-btn tall" data-action="print">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>طباعة</span>
+      </button>
+      <button type="button" class="side-btn tall" data-action="options">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+        <span>خيارات</span>
+      </button>
+      <button type="button" class="side-btn tall restore-btn" data-action="restoreRow">
+        <span class="ic-circle ic-green">✓</span>
+        <span>أعده صف</span>
+      </button>
+      <button type="button" class="side-btn tall" data-action="deleteRow">
+        <span class="ic-circle ic-red">✕</span>
+        <span>حذف صف</span>
+      </button>
+      <button type="button" class="side-btn compact" data-action="rowBigger">تكبير الصف</button>
+      <button type="button" class="side-btn compact" data-action="rowSmaller">تصغير الصف</button>
+      <button type="button" class="side-btn compact" data-action="addCustomer">إضافة عميل جديدة</button>
+      <button type="button" class="side-btn compact" data-action="addCustomer">إضافة عميل جديد</button>
+      <button type="button" class="side-btn compact" data-action="heldLists">قوائم معلقة</button>
+      <button type="button" class="side-btn compact" data-action="calculator">Calculator</button>
+      <button type="button" class="side-btn compact" data-action="salesReport">تقرير مبيعات</button>
+    </aside>
+
+    <!-- Main Right Content Area -->
+    <main class="main-content">
+      <!-- Invoice Data Card -->
+      <section class="invoice-card">
+        <span class="card-corner-label">الفاتورة</span>
+
+        <div class="inv-row-top">
+          <div class="field-group">
+            <span class="field-label">المخزن:</span>
+            <span class="f-box f-code" id="warehouseCode">1</span>
+            <span class="f-box f-wide" id="warehouseName">الصيدلية (الفرع الأول)</span>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">العميل:</span>
+            <span class="f-box f-code" id="customerCode">1</span>
+            <span class="f-box f-wide" id="customerName">عميل نقدي</span>
+            <button type="button" class="f-dots" id="pickCustomerBtn" title="اختيار عميل">...</button>
+          </div>
+
+          <div class="field-group" style="margin-right:auto;">
+            <select class="f-select" id="categorySelect" aria-label="تصنيف الدواء">
+              <option>مسكن وخافض حرارة</option>
+              <option>مضاد حيوي</option>
+              <option>فيتامينات ومكملات</option>
+              <option>أمراض مزمنة</option>
+              <option>أدوية أطفال</option>
+            </select>
+            <button type="button" class="f-dots" id="categoryInfoBtn" title="تصفية حسب التصنيف">...</button>
+          </div>
+        </div>
+
+        <div class="inv-row-mid">
+          <div class="radio-group">
+            <span class="field-label">نوع الفاتورة:</span>
+            <label class="radio-opt"><input type="radio" name="invType" value="cash" checked /> كاش</label>
+            <label class="radio-opt" style="opacity:0.45;cursor:not-allowed;" title="معطّل حسب عقد البيانات المشترك"><input type="radio" name="invType" value="credit" disabled /> أجل (معطّل)</label>
+            <label class="radio-opt" style="opacity:0.45;cursor:not-allowed;" title="معطّل حسب عقد البيانات المشترك"><input type="radio" name="invType" value="card" disabled /> فيزا/محفظة (معطّل)</label>
+            <label class="radio-opt"><input type="checkbox" id="deliveryCheck" style="accent-color:#18A160;width:15px;height:15px;" /> توصيل منزلي</label>
+          </div>
+
+          <div class="pay-group">
+            <span class="field-label">المدفوع:</span>
+            <input type="number" min="0" step="0.5" value="0" class="f-input paid-input" id="paidInput" />
+            <div class="rem-badge">الباقي: <span id="remainingVal">0.00</span> ج.م</div>
+          </div>
+        </div>
+
+        <div class="summary-table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th style="width:10%">العدد</th>
+                <th style="width:14%">الإجمالي</th>
+                <th style="width:14%">بعد الخصم</th>
+                <th style="width:10%">خصم %</th>
+                <th style="width:10%">خصم ق</th>
+                <th style="width:11%">م. إضافية</th>
+                <th style="width:31%">ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="summary-count-cell" id="sumCount">0</td>
+                <td id="sumTotal">0.00</td>
+                <td id="sumAfter">0.00</td>
+                <td><input type="number" min="0" max="100" step="1" value="" placeholder="0" class="summary-inline-input" id="sumDiscPct" /></td>
+                <td><input type="number" min="0" step="1" value="" placeholder="0" class="summary-inline-input" id="sumDiscVal" /></td>
+                <td><input type="number" min="0" step="1" value="" placeholder="0" class="summary-inline-input" id="sumExtra" /></td>
+                <td><input type="text" placeholder="ملاحظات الفاتورة..." class="summary-inline-input summary-notes-input" id="sumNotes" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Middle Tabs + Shift Status -->
+      <div class="tabs-status-row">
+        <div class="tabs-group">
+          <button type="button" class="tab-btn active" id="tabItems">الأصناف (<span id="tabItemsCount">0</span>)</button>
+          <button type="button" class="tab-btn inactive" id="tabAlts">الاستدلالات والبدائل</button>
+        </div>
+        <div class="shift-status" id="shiftStatus">الصيدلي: د. كريم محمود • الوردية: مفتوحة (<span id="shiftInvCount">2</span> فاتورة)</div>
+      </div>
+
+      <!-- Lower Items Panel -->
+      <section class="items-panel" id="itemsPanel">
+        <div class="items-panel-header">
+          <span>الأصناف — امسح كود الدواء ليظهر الصنف تلو الآخر</span>
+          <div class="win-ctrls">
+            <button type="button" class="win-btn" id="btnCollapsePanel" title="تصغير / تكبير">−</button>
+            <button type="button" class="win-btn" id="btnToggleZoom" title="تكبير العرض">□</button>
+            <button type="button" class="win-btn close" id="btnClearItems" title="مسح الأصناف">✕</button>
+          </div>
+        </div>
+
+        <div class="scan-toolbar">
+          <div class="scan-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="scan-input" id="scanInput" placeholder="امسح كود QR / باركود العلبة الآن (F2) — أو اضغط القائمة المنسدلة لاختيار الدواء..." />
+          </div>
+
+          <select class="drug-dropdown" id="drugDropdown" aria-label="قائمة الأدوية">
+            <option value="">قائمة الأدوية (18)</option>
+          </select>
+
+          <button type="button" class="scan-test-btn" id="scanTestBtn">
+            <span>║▌║</span>
+            <span>تجربة اسكان دواء</span>
+          </button>
+          <button type="button" class="req-approve-btn" id="reqApproveBtn" title="إرسال طلب اعتماد فوري لتطبيق المدير">
+            <span>🔔 طلب اعتماد</span>
+          </button>
+          <button type="button" class="req-approve-btn" id="btnShiftModal" style="background:linear-gradient(180deg,#274D86,#16305B);border-color:#9EC7E3;" title="الوردية والدرج">
+            <span>💰 الوردية</span>
+          </button>
+          <button type="button" class="req-approve-btn" id="btnImportModal" style="background:linear-gradient(180deg,#1F6E9C,#134E73);border-color:#9EC7E3;" title="استيراد بيانات الأصناف">
+            <span>⬆ استيراد</span>
+          </button>
+
+          <div class="scan-toast" id="scanToast"></div>
+        </div>
+
+        <!-- Table View -->
+        <div class="table-scroll" id="tableView">
+          <table class="pos-table">
+            <thead>
+              <tr>
+                <th>النوع</th>
+                <th style="min-width:210px">اسم الصنف والكمية</th>
+                <th>الرصيد</th>
+                <th>حد الطلب</th>
+                <th>قيمة ق خ</th>
+                <th>قيمة خ ع</th>
+                <th>خصم %</th>
+                <th>خصم ق</th>
+                <th>مرد. الربح</th>
+                <th>التكلفة</th>
+                <th>تاريخ ف</th>
+                <th>مكان الصنف</th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+
+          <div class="empty-state" id="emptyState">
+            <svg class="empty-qr" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+              <path d="M4 4h16v16H4V4zm4 4v8h8V8H8zm20-4h16v16H28V4zm4 4v8h8V8h-8zM4 28h16v16H4V28zm4 4v8h8v-8H8zm20 0h4v4h-4v-4zm6 6h4v4h-4v-4zm6-6h4v10h-4V32zm-12 8h8v4h-8v-4zm12-12h4v4h-4v-4z"/>
+            </svg>
+            <div class="empty-title">المنطقة جاهزة لاستقبال الأصناف بالمسح الضوئي</div>
+            <div class="empty-sub">بمجرد عمل اسكان لباركود الدواء (أو اختياره من قائمة الأدوية بالأعلى) سيظهر الصنف الأول ثم الثاني تلو الآخر هنا مباشرة</div>
+          </div>
+        </div>
+
+        <!-- Alternatives View -->
+        <div class="alt-view" id="altView">
+          <div class="alt-grid" id="altGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Generic In-Page Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="modalTitle">نافذة</span>
+      <button type="button" class="modal-close" id="modalCloseBtn">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="notice-toast" id="noticeToast"></div>
+
+<script>
+const CATALOG = [
+  { id: 'd1', code: '6221001', ar: 'أوجمنتين 1 جم أقراص', en: 'Augmentin 1g Tab', active: 'Amoxicillin + Clavulanic', cat: 'مضاد حيوي', price: 138, cost: 108, b1: 17, b2: 4, reorder: 8, exp: '2027-08-01', strips: 2 },
+  { id: 'd2', code: '6221002', ar: 'بانادول إكسترا 500 مجم', en: 'Panadol Extra 500mg', active: 'Paracetamol + Caffeine', cat: 'مسكن وخافض حرارة', price: 48, cost: 36, b1: 31, b2: 24, reorder: 15, exp: '2027-11-15', strips: 2 },
+  { id: 'd3', code: '6221003', ar: 'كتافلام 50 مجم أقراص', en: 'Cataflam 50mg Tab', active: 'Diclofenac Potassium', cat: 'مسكن وخافض حرارة', price: 54, cost: 41, b1: 22, b2: 14, reorder: 10, exp: '2027-06-20', strips: 2 },
+  { id: 'd4', code: '6221004', ar: 'أوميز 20 مجم كبسول', en: 'Omez 20mg Cap', active: 'Omeprazole', cat: 'أمراض مزمنة', price: 62, cost: 47, b1: 19, b2: 11, reorder: 8, exp: '2027-09-10', strips: 2 },
+  { id: 'd5', code: '6221005', ar: 'كونكور 5 مجم أقراص', en: 'Concor 5mg Tab', active: 'Bisoprolol', cat: 'أمراض مزمنة', price: 78, cost: 61, b1: 25, b2: 9, reorder: 10, exp: '2028-01-12', strips: 3 },
+  { id: 'd6', code: '6221006', ar: 'بروفين 400 مجم أقراص', en: 'Brufen 400mg Tab', active: 'Ibuprofen', cat: 'مسكن وخافض حرارة', price: 42, cost: 31, b1: 29, b2: 18, reorder: 12, exp: '2027-12-01', strips: 3 },
+  { id: 'd7', code: '6221007', ar: 'فلوموكس 500 مجم كبسول', en: 'Flumox 500mg Cap', active: 'Amoxicillin + Flucloxacillin', cat: 'مضاد حيوي', price: 58, cost: 44, b1: 14, b2: 16, reorder: 8, exp: '2027-07-18', strips: 2 },
+  { id: 'd8', code: '6221008', ar: 'فيتامين سي فوار', en: 'Vitacid C Eff', active: 'Ascorbic Acid', cat: 'فيتامينات ومكملات', price: 46, cost: 34, b1: 35, b2: 20, reorder: 10, exp: '2028-02-15', strips: 1 },
+  { id: 'd9', code: '6221009', ar: 'أنتينال 200 مجم كبسول', en: 'Antinal 200mg Cap', active: 'Nifuroxazide', cat: 'مسكن وخافض حرارة', price: 32, cost: 24, b1: 40, b2: 28, reorder: 15, exp: '2027-10-05', strips: 2 },
+  { id: 'd10', code: '6221010', ar: 'جلوكوفاج 1000 مجم', en: 'Glucophage 1000mg', active: 'Metformin', cat: 'أمراض مزمنة', price: 66, cost: 51, b1: 21, b2: 15, reorder: 10, exp: '2028-03-22', strips: 3 },
+  { id: 'd11', code: '6221011', ar: 'كافسيد باراسيتامول أطفال', en: 'Coughsed Infant', active: 'Paracetamol', cat: 'أدوية أطفال', price: 36, cost: 27, b1: 13, b2: 7, reorder: 6, exp: '2027-05-30', strips: 1 },
+  { id: 'd12', code: '6221012', ar: 'زيرتك 10 مجم أقراص', en: 'Zyrtec 10mg Tab', active: 'Cetirizine', cat: 'مسكن وخافض حرارة', price: 52, cost: 39, b1: 26, b2: 19, reorder: 10, exp: '2027-11-28', strips: 2 },
+  { id: 'd13', code: '6221013', ar: 'هايبيوتك 1 جم أقراص', en: 'Hibiotic 1g Tab', active: 'Amoxicillin + Clavulanic', cat: 'مضاد حيوي', price: 112, cost: 87, b1: 12, b2: 15, reorder: 6, exp: '2027-09-19', strips: 2 },
+  { id: 'd14', code: '6221014', ar: 'بارامول 500 مجم أقراص', en: 'Paramol 500mg Tab', active: 'Paracetamol', cat: 'مسكن وخافض حرارة', price: 24, cost: 17, b1: 48, b2: 33, reorder: 18, exp: '2028-04-01', strips: 2 },
+  { id: 'd15', code: '6221015', ar: 'أوميجا 3 بلس كبسول', en: 'Omega 3 Plus Cap', active: 'Fish Oil + Wheat Germ', cat: 'فيتامينات ومكملات', price: 96, cost: 74, b1: 18, b2: 12, reorder: 8, exp: '2027-12-20', strips: 3 },
+  { id: 'd16', code: '6221016', ar: 'ليبيتور 20 مجم أقراص', en: 'Lipitor 20mg Tab', active: 'Atorvastatin', cat: 'أمراض مزمنة', price: 145, cost: 116, b1: 15, b2: 8, reorder: 6, exp: '2028-02-01', strips: 3 },
+  { id: 'd17', code: '6221017', ar: 'سيبروفار 500 مجم أقراص', en: 'Ciprofar 500mg Tab', active: 'Ciprofloxacin', cat: 'مضاد حيوي', price: 68, cost: 52, b1: 16, b2: 11, reorder: 7, exp: '2027-08-25', strips: 2 },
+  { id: 'd18', code: '6221018', ar: 'مالتي ريلاكس 10 مجم', en: 'Multi-Relax 10mg', active: 'Cyclobenzaprine', cat: 'مسكن وخافض حرارة', price: 49, cost: 36, b1: 20, b2: 14, reorder: 8, exp: '2027-10-14', strips: 2 }
+];
+
+const CUSTOMERS = [
+  { code: 1, name: 'عميل نقدي' },
+  { code: 2, name: 'أحمد محمود علي' },
+  { code: 3, name: 'د. سارة حسن' },
+  { code: 4, name: 'شركة النور للتأمين الطبي' }
+];
+
+const state = {
+  branch: 1, // 1 or 2
+  branches: {
+    1: { items: [], shiftInvoices: 2, customer: CUSTOMERS[0], paid: 0, discPct: 0, discVal: 0, extra: 0, notes: '', invType: 'كاش', held: [], salesToday: 1240 },
+    2: { items: [], shiftInvoices: 2, customer: CUSTOMERS[0], paid: 0, discPct: 0, discVal: 0, extra: 0, notes: '', invType: 'كاش', held: [], salesToday: 860 }
+  },
+  selectedRowId: null,
+  deletedStack: [],
+  scanCursor: 0,
+  rowZoom: 0
+};
+
+function current() { return state.branches[state.branch]; }
+
+function notify(msg) {
+  const el = document.getElementById('noticeToast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._nt);
+  window._nt = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function showScanToast(msg) {
+  const el = document.getElementById('scanToast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._st);
+  window._st = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function openModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function initDropdown() {
+  const dd = document.getElementById('drugDropdown');
+  CATALOG.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.id;
+    opt.textContent = `${d.ar} — ${d.price.toFixed(2)} ج.م`;
+    dd.appendChild(opt);
+  });
+}
+
+function addDrug(drugId) {
+  const drug = CATALOG.find(x => x.id === drugId);
+  if (!drug) return;
+  const b = current();
+  const existing = b.items.find(it => it.id === drug.id && it.unit === 'علبة');
+  if (existing) {
+    existing.qty += 1;
+    state.selectedRowId = existing.uid;
+  } else {
+    const uid = drug.id + '_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+    b.items.push({ uid, id: drug.id, unit: 'علبة', qty: 1, discPct: 0, discVal: 0 });
+    state.selectedRowId = uid;
+  }
+  showScanToast(`✓ تم المسح: ${drug.ar} (علبة) — ${drug.price.toFixed(2)} ج.م`);
+  render();
+}
+
+function unitPrice(drug, unit) {
+  if (unit === 'شريط') return +(drug.price / (drug.strips || 2)).toFixed(2);
+  return drug.price;
+}
+function unitCost(drug, unit) {
+  if (unit === 'شريط') return +(drug.cost / (drug.strips || 2)).toFixed(2);
+  return drug.cost;
+}
+
+function render() {
+  const b = current();
+  const isB1 = state.branch === 1;
+
+  // Branch labels
+  document.getElementById('topBranchLabel').textContent = isB1 ? 'كمبيوتر فرع 1' : 'كمبيوتر فرع 2';
+  document.getElementById('branchSwitchBtn').classList.toggle('b2', !isB1);
+  document.getElementById('headerBranchBadge').textContent = isB1 ? 'الفرع الأول' : 'الفرع الثاني';
+  document.getElementById('warehouseCode').textContent = isB1 ? '1' : '2';
+  document.getElementById('warehouseName').textContent = isB1 ? 'الصيدلية (الفرع الأول)' : 'الصيدلية (الفرع الثاني)';
+  document.getElementById('customerCode').textContent = b.customer.code;
+  document.getElementById('customerName').textContent = b.customer.name;
+  document.getElementById('shiftInvCount').textContent = b.shiftInvoices;
+
+  document.querySelectorAll('input[name="invType"]').forEach(r => { r.checked = (r.value === b.invType); });
+
+  const body = document.getElementById('itemsBody');
+  body.innerHTML = '';
+  let subtotal = 0;
+  let totalCount = 0;
+
+  b.items.forEach(it => {
+    const drug = CATALOG.find(d => d.id === it.id);
+    if (!drug) return;
+    const uPrice = unitPrice(drug, it.unit);
+    const uCost = unitCost(drug, it.unit);
+    const beforeDisc = +(uPrice * it.qty).toFixed(2);
+    const afterDisc = +(beforeDisc * (1 - (it.discPct || 0) / 100) - (it.discVal || 0)).toFixed(2);
+    const safeAfter = Math.max(0, afterDisc);
+    const totalCost = +(uCost * it.qty).toFixed(2);
+    const profit = +(safeAfter - totalCost).toFixed(2);
+    subtotal += safeAfter;
+    totalCount += it.qty;
+
+    const stock = isB1 ? drug.b1 : drug.b2;
+    const loc = isB1 ? `الفرع الأول • الفرع الثاني: ${drug.b2}` : `الفرع الثاني • الفرع الأول: ${drug.b1}`;
+
+    const tr = document.createElement('tr');
+    if (it.uid === state.selectedRowId) tr.classList.add('selected');
+    tr.addEventListener('click', () => {
+      state.selectedRowId = it.uid;
+      render();
+    });
+
+    tr.innerHTML = `
+      <td>
+        <select class="unit-select" data-uid="${it.uid}">
+          <option value="علبة" ${it.unit === 'علبة' ? 'selected' : ''}>علبة</option>
+          <option value="شريط" ${it.unit === 'شريط' ? 'selected' : ''}>شريط</option>
+        </select>
+      </td>
+      <td>
+        <div class="item-cell">
+          <div class="item-names">
+            <span class="item-ar">${drug.ar}</span>
+            <span class="item-en">${drug.en}</span>
+          </div>
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" data-op="inc" data-uid="${it.uid}">+</button>
+            <span class="qty-val">${it.qty}</span>
+            <button type="button" class="qty-btn" data-op="dec" data-uid="${it.uid}">−</button>
+          </div>
+        </div>
+      </td>
+      <td>${stock}</td>
+      <td>${drug.reorder}</td>
+      <td>${beforeDisc.toFixed(2)}</td>
+      <td>${safeAfter.toFixed(2)}</td>
+      <td>${it.discPct || 0}%</td>
+      <td>${(it.discVal || 0).toFixed(2)}</td>
+      <td class="profit-text">${profit.toFixed(2)}</td>
+      <td>${totalCost.toFixed(2)}</td>
+      <td>${drug.exp}</td>
+      <td class="branch-loc">${loc}</td>
+    `;
+    body.appendChild(tr);
+  });
+
+  // Bind unit & qty handlers
+  body.querySelectorAll('.unit-select').forEach(sel => {
+    sel.addEventListener('click', e => e.stopPropagation());
+    sel.addEventListener('change', e => {
+      const target = b.items.find(x => x.uid === sel.dataset.uid);
+      if (target) { target.unit = e.target.value; render(); }
+    });
+  });
+  body.querySelectorAll('.qty-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const target = b.items.find(x => x.uid === btn.dataset.uid);
+      if (!target) return;
+      if (btn.dataset.op === 'inc') target.qty += 1;
+      else {
+        target.qty -= 1;
+        if (target.qty <= 0) {
+          state.deletedStack.push(target);
+          b.items = b.items.filter(x => x.uid !== target.uid);
+        }
+      }
+      render();
+    });
+  });
+
+  const emptyEl = document.getElementById('emptyState');
+  emptyEl.classList.toggle('hidden', b.items.length > 0);
+
+  // Summary calculations
+  const finalAfter = Math.max(0, +(subtotal * (1 - (b.discPct || 0) / 100) - (b.discVal || 0) + (b.extra || 0)).toFixed(2));
+  const rem = +((b.paid || 0) - finalAfter).toFixed(2);
+
+  document.getElementById('sumCount').textContent = totalCount;
+  document.getElementById('tabItemsCount').textContent = b.items.length;
+  document.getElementById('sumTotal').textContent = subtotal.toFixed(2);
+  document.getElementById('sumAfter').textContent = finalAfter.toFixed(2);
+  document.getElementById('paidInput').value = b.paid || 0;
+  document.getElementById('remainingVal').textContent = (b.paid > 0 ? rem : 0).toFixed(2);
+  document.getElementById('sumDiscPct').value = b.discPct || '';
+  document.getElementById('sumDiscVal').value = b.discVal || '';
+  document.getElementById('sumExtra').value = b.extra || '';
+  document.getElementById('sumNotes').value = b.notes || '';
+
+  // Alternatives Grid
+  const altGrid = document.getElementById('altGrid');
+  altGrid.innerHTML = CATALOG.slice(0, 8).map(d => `
+    <div class="alt-card">
+      <div class="alt-card-head"><span>${d.ar}</span><span>${d.price.toFixed(2)} ج.م</span></div>
+      <div class="alt-meta">المادة الفعالة: ${d.active}</div>
+      <div class="alt-meta">فرع 1: ${d.b1} | فرع 2: ${d.b2}</div>
+      <button type="button" class="alt-add-btn" data-alt-id="${d.id}">إضافة للفاتورة</button>
+    </div>
+  `).join('');
+  altGrid.querySelectorAll('.alt-add-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      addDrug(btn.dataset.altId);
+      switchTab('items');
+    });
+  });
+}
+
+function switchTab(which) {
+  const isItems = which === 'items';
+  document.getElementById('tabItems').className = 'tab-btn ' + (isItems ? 'active' : 'inactive');
+  document.getElementById('tabAlts').className = 'tab-btn ' + (!isItems ? 'active' : 'inactive');
+  document.getElementById('tableView').style.display = isItems ? 'block' : 'none';
+  document.getElementById('altView').classList.toggle('active', !isItems);
+}
+
+function handleAction(act) {
+  const b = current();
+  if (act === 'new') {
+    b.items = []; b.paid = 0; b.discPct = 0; b.discVal = 0; b.extra = 0; b.notes = '';
+    state.selectedRowId = null;
+    notify('تم فتح فاتورة جديدة فارغة');
+    render();
+  } else if (act === 'save') {
+    if (!b.items.length) { notify('لا توجد أصناف لحفظ الفاتورة'); return; }
+    const total = parseFloat(document.getElementById('sumAfter').textContent) || 0;
+    b.salesToday += total;
+    b.shiftInvoices += 1;
+    b.items = []; b.paid = 0; b.discPct = 0; b.discVal = 0; b.extra = 0; b.notes = '';
+    notify(`تم حفظ الفاتورة بنجاح (${total.toFixed(2)} ج.م)`);
+    render();
+  } else if (act === 'print') {
+    const total = document.getElementById('sumAfter').textContent;
+    const rows = b.items.map(it => {
+      const d = CATALOG.find(x => x.id === it.id);
+      return `<div>${d.ar} (${it.qty} × ${it.unit}) — ${(unitPrice(d, it.unit)*it.qty).toFixed(2)} ج.م</div>`;
+    }).join('') || '<div>لا توجد أصناف في الفاتورة الحالية</div>';
+    openModal('معاينة إيصال الطباعة الحرارية (80mm)', `
+      <div class="receipt-paper">
+        <strong>صيدليات دكتور هاني مشعل</strong><br/>
+        <span>${state.branch === 1 ? 'الفرع الأول' : 'الفرع الثاني'} — ${b.customer.name}</span><hr/>
+        ${rows}
+        <hr/><strong>الإجمالي: ${total} ج.م</strong><br/>
+        <span>طريقة الدفع: ${b.invType}</span>
+      </div>
+      <button type="button" class="modal-btn" id="btnDoPrint">طباعة الإيصال الآن</button>
+    `);
+    document.getElementById('btnDoPrint').onclick = () => { window.print(); closeModal(); };
+  } else if (act === 'options') {
+    openModal('خيارات واجهة الكاشير', `
+      <p><strong>الفرع النشط:</strong> ${state.branch === 1 ? 'كمبيوتر فرع 1 (الفرع الأول)' : 'كمبيوتر فرع 2 (الفرع الثاني)'}</p>
+      <p style="margin-top:6px;"><strong>الصيدلي:</strong> د. كريم محمود</p>
+      <p style="margin-top:6px;"><strong>اختصار المسح السريع:</strong> مفتاح <code>F2</code> يركز مؤشر الباركود فوراً.</p>
+    `);
+  } else if (act === 'restoreRow') {
+    if (!state.deletedStack.length) { notify('لا يوجد صف محذوف لإعادته'); return; }
+    const last = state.deletedStack.pop();
+    b.items.push(last);
+    state.selectedRowId = last.uid;
+    notify('تمت إعادة الصف المحذوف');
+    render();
+  } else if (act === 'deleteRow') {
+    if (!b.items.length) return;
+    const targetId = state.selectedRowId || b.items[b.items.length - 1].uid;
+    const found = b.items.find(x => x.uid === targetId);
+    if (found) {
+      state.deletedStack.push(found);
+      b.items = b.items.filter(x => x.uid !== targetId);
+      state.selectedRowId = b.items.length ? b.items[b.items.length - 1].uid : null;
+      notify('تم حذف الصف المحدد');
+      render();
+    }
+  } else if (act === 'rowBigger') {
+    state.rowZoom = Math.min(4, state.rowZoom + 1);
+    document.documentElement.style.setProperty('--row-pad', (7 + state.rowZoom * 2) + 'px');
+    document.documentElement.style.setProperty('--row-font', (12.5 + state.rowZoom * 1) + 'px');
+  } else if (act === 'rowSmaller') {
+    state.rowZoom = Math.max(-2, state.rowZoom - 1);
+    document.documentElement.style.setProperty('--row-pad', Math.max(3, 7 + state.rowZoom * 2) + 'px');
+    document.documentElement.style.setProperty('--row-font', Math.max(10.5, 12.5 + state.rowZoom * 1) + 'px');
+  } else if (act === 'addCustomer') {
+    openModal('إضافة عميل جديد', `
+      <label class="field-label">اسم العميل:</label>
+      <input id="newCustName" class="f-input" style="width:100%;margin-top:6px;" placeholder="مثال: محمود السيد" />
+      <button type="button" class="modal-btn" id="btnSaveCust">حفظ واختيار العميل</button>
+    `);
+    document.getElementById('btnSaveCust').onclick = () => {
+      const nm = document.getElementById('newCustName').value.trim();
+      if (!nm) return;
+      const c = { code: CUSTOMERS.length + 1, name: nm };
+      CUSTOMERS.push(c);
+      b.customer = c;
+      closeModal();
+      notify(`تمت إضافة العميل: ${nm}`);
+      render();
+    };
+  } else if (act === 'heldLists') {
+    if (b.items.length) {
+      b.held.push({ id: Date.now(), items: JSON.parse(JSON.stringify(b.items)), customer: b.customer });
+      b.items = [];
+      notify('تم تعليق الفاتورة الحالية في القوائم المعلقة');
+      render();
+    } else if (!b.held.length) {
+      notify('لا توجد فواتير معلقة حالياً');
+    } else {
+      const listHtml = b.held.map((h, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #E2ECF3;">
+          <span>فاتورة معلقة #${i+1} (${h.items.length} أصناف) — ${h.customer.name}</span>
+          <button type="button" class="alt-add-btn" data-restore-held="${i}" style="margin:0;">استرجاع</button>
+        </div>
+      `).join('');
+      openModal('القوائم والفواتير المعلقة', listHtml);
+      document.querySelectorAll('[data-restore-held]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = +btn.dataset.restoreHeld;
+          const h = b.held.splice(idx, 1)[0];
+          b.items = h.items; b.customer = h.customer;
+          closeModal();
+          render();
+        };
+      });
+    }
+  } else if (act === 'calculator') {
+    openModal('آلة حاسبة الكاشير', `
+      <input type="text" class="calc-display" id="calcDisp" value="0" readonly />
+      <div class="calc-grid">
+        <button class="calc-key" data-k="7">7</button><button class="calc-key" data-k="8">8</button><button class="calc-key" data-k="9">9</button><button class="calc-key op" data-k="/">÷</button>
+        <button class="calc-key" data-k="4">4</button><button class="calc-key" data-k="5">5</button><button class="calc-key" data-k="6">6</button><button class="calc-key op" data-k="*">×</button>
+        <button class="calc-key" data-k="1">1</button><button class="calc-key" data-k="2">2</button><button class="calc-key" data-k="3">3</button><button class="calc-key op" data-k="-">−</button>
+        <button class="calc-key" data-k="0">0</button><button class="calc-key" data-k=".">.</button><button class="calc-key" data-k="C">C</button><button class="calc-key op" data-k="+">+</button>
+      </div>
+      <button class="modal-btn" style="width:100%" id="calcEq">=</button>
+    `);
+    let expr = '';
+    const d = document.getElementById('calcDisp');
+    document.querySelectorAll('.calc-key').forEach(k => {
+      k.onclick = () => {
+        const v = k.dataset.k;
+        if (v === 'C') { expr = ''; d.value = '0'; }
+        else { expr += v; d.value = expr; }
+      };
+    });
+    document.getElementById('calcEq').onclick = () => {
+      try {
+        const safe = expr.replace(/[^0-9+\-*/.]/g, '');
+        const res = Function('"use strict";return (' + (safe || '0') + ')')();
+        expr = String(res); d.value = expr;
+      } catch { d.value = 'خطأ'; expr = ''; }
+    };
+  } else if (act === 'salesReport') {
+    openModal('تقرير مبيعات الوردية', `
+      <p><strong>الفرع:</strong> ${state.branch === 1 ? 'الفرع الأول' : 'الفرع الثاني'}</p>
+      <p style="margin-top:6px;"><strong>عدد فواتير الوردية:</strong> ${b.shiftInvoices}</p>
+      <p style="margin-top:6px;"><strong>إجمالي مبيعات اليوم:</strong> ${b.salesToday.toFixed(2)} ج.م</p>
+      <p style="margin-top:6px;"><strong>عدد الفواتير المعلقة:</strong> ${b.held.length}</p>
+    `);
+  }
+}
+
+// Wire Events
+document.getElementById('branchSwitchBtn').addEventListener('click', () => {
+  state.branch = state.branch === 1 ? 2 : 1;
+  state.selectedRowId = null;
+  notify(`تم التبديل إلى ${state.branch === 1 ? 'كمبيوتر فرع 1 (الفرع الأول)' : 'كمبيوتر فرع 2 (الفرع الثاني)'}`);
+  render();
+});
+
+document.querySelectorAll('.side-btn').forEach(btn => {
+  btn.addEventListener('click', () => handleAction(btn.dataset.action));
+});
+
+document.getElementById('drugDropdown').addEventListener('change', e => {
+  if (e.target.value) { addDrug(e.target.value); e.target.value = ''; }
+});
+
+document.getElementById('scanTestBtn').addEventListener('click', () => {
+  const drug = CATALOG[state.scanCursor % CATALOG.length];
+  state.scanCursor += 1;
+  addDrug(drug.id);
+});
+
+document.getElementById('scanInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) return;
+    const hit = CATALOG.find(d => d.code.includes(q) || d.ar.includes(q) || d.en.toLowerCase().includes(q));
+    if (hit) { addDrug(hit.id); e.target.value = ''; }
+    else notify('لم يتم العثور على صنف بهذا الكود أو الاسم');
+  }
+});
+
+document.getElementById('paidInput').addEventListener('input', e => {
+  current().paid = parseFloat(e.target.value) || 0;
+  const after = parseFloat(document.getElementById('sumAfter').textContent) || 0;
+  const rem = current().paid > 0 ? (current().paid - after) : 0;
+  document.getElementById('remainingVal').textContent = rem.toFixed(2);
+});
+
+['sumDiscPct', 'sumDiscVal', 'sumExtra', 'sumNotes'].forEach(id => {
+  document.getElementById(id).addEventListener('input', e => {
+    const b = current();
+    if (id === 'sumDiscPct') b.discPct = parseFloat(e.target.value) || 0;
+    if (id === 'sumDiscVal') b.discVal = parseFloat(e.target.value) || 0;
+    if (id === 'sumExtra') b.extra = parseFloat(e.target.value) || 0;
+    if (id === 'sumNotes') b.notes = e.target.value;
+    render();
+  });
+});
+
+document.querySelectorAll('input[name="invType"]').forEach(r => {
+  r.addEventListener('change', () => { current().invType = r.value; });
+});
+
+document.getElementById('pickCustomerBtn').addEventListener('click', () => {
+  const html = CUSTOMERS.map(c => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #E5EEF5;">
+      <span>${c.code} — ${c.name}</span>
+      <button type="button" class="alt-add-btn" data-cust="${c.code}" style="margin:0;">اختيار</button>
+    </div>
+  `).join('');
+  openModal('اختيار العميل', html);
+  document.querySelectorAll('[data-cust]').forEach(btn => {
+    btn.onclick = () => {
+      const found = CUSTOMERS.find(x => x.code === +btn.dataset.cust);
+      if (found) current().customer = found;
+      closeModal();
+      render();
+    };
+  });
+});
+
+document.getElementById('categoryInfoBtn').addEventListener('click', () => {
+  const cat = document.getElementById('categorySelect').value;
+  notify(`تم تحديد التصنيف: ${cat}`);
+});
+
+document.getElementById('tabItems').addEventListener('click', () => switchTab('items'));
+document.getElementById('tabAlts').addEventListener('click', () => switchTab('alts'));
+document.getElementById('btnClearItems').addEventListener('click', () => handleAction('new'));
+document.getElementById('btnCollapsePanel').addEventListener('click', () => {
+  const tv = document.getElementById('tableView');
+  tv.style.display = tv.style.display === 'none' ? 'block' : 'none';
+});
+document.getElementById('btnToggleZoom').addEventListener('click', () => handleAction('rowBigger'));
+document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+document.getElementById('modalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'modalBackdrop') closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'F2') { e.preventDefault(); document.getElementById('scanInput').focus(); }
+});
+
+
+const CONTRACT_KEY = 'meshaal_contract_v1';
+function isoDateNow() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function hmNow() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function stampNow() { return `${isoDateNow()} ${hmNow()}`; }
+function readDB() {
+  try {
+    const raw = localStorage.getItem(CONTRACT_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && Array.isArray(p.invoices)) return p;
+    }
+  } catch {}
+  return {
+    items: [], stock: [], users: [], invoices: [], orders: [],
+    shifts: [
+      { shift_id: 'SH-101', branch_id: 1, user_id: 'U-03', opened_at: stampNow(), opening_cash: 500.00, closed_at: '', counted_cash: 0.00, expected_cash: 500.00, difference: 0.00 },
+      { shift_id: 'SH-102', branch_id: 2, user_id: 'U-04', opened_at: stampNow(), opening_cash: 500.00, closed_at: '', counted_cash: 0.00, expected_cash: 500.00, difference: 0.00 }
+    ],
+    notifications: [], locked: { 1: false, 2: false }, next_inv_seq: 1001
+  };
+}
+function saveDB(db) {
+  try { localStorage.setItem(CONTRACT_KEY, JSON.stringify(db)); } catch {}
+  if (window.MeshaalSync && typeof window.MeshaalSync.push === 'function') window.MeshaalSync.push(db);
+}
+function pushNotification(db, title, reason, type='cashier') {
+  if (!Array.isArray(db.notifications)) db.notifications = [];
+  db.notifications.unshift({ id: 'N-' + Date.now(), title, reason, branch_id: state.branch, user_id: state.branch === 1 ? 'U-03' : 'U-04', created_at: stampNow(), type });
+  db.notifications = db.notifications.slice(0, 60);
+}
+function applyManagerSync() {
+  const db = readDB();
+  const isLocked = !!(db.locked && db.locked[state.branch]);
+  const ov = document.getElementById('lockOverlay');
+  if (ov) ov.classList.toggle('show', isLocked);
+}
+
+document.getElementById('reqApproveBtn').addEventListener('click', () => {
+  openModal('طلب اعتماد مدير (السبب إلزامي)', `
+    <label class="field-label">السبب:</label>
+    <input id="apReasonInput" class="f-input" style="width:100%;margin-top:6px;" placeholder="مثال: طلب خصم استثنائي للعميل" />
+    <button type="button" class="modal-btn" id="btnSendAp">إرسال لتطبيق المدير</button>
+  `);
+  document.getElementById('btnSendAp').onclick = () => {
+    const r = document.getElementById('apReasonInput').value.trim();
+    if (!r) { notify('السبب إلزامي حسب عقد البيانات المشترك'); return; }
+    const db = readDB();
+    const tot = document.getElementById('sumAfter').textContent || '0.00';
+    pushNotification(db, `طلب اعتماد من كاشير فرع ${state.branch} (${tot} ج.م)`, r, 'approval');
+    saveDB(db);
+    closeModal();
+    notify('تم إرسال الطلب مع السبب لتطبيق المدير 🔔');
+  };
+});
+
+document.getElementById('btnShiftModal').addEventListener('click', () => {
+  const db = readDB();
+  const sh = (db.shifts || []).find(s => s.branch_id === state.branch) || { shift_id: `SH-10${state.branch}`, opening_cash: 500, expected_cash: 500, counted_cash: 0, difference: 0 };
+  openModal(`الوردية والدرج — فرع ${state.branch} (${sh.shift_id})`, `
+    <p><strong>opening_cash:</strong> ${Number(sh.opening_cash).toFixed(2)} ج.م</p>
+    <p style="margin-top:5px;"><strong>expected_cash:</strong> ${Number(sh.expected_cash).toFixed(2)} ج.م</p>
+    <label class="field-label" style="margin-top:8px;display:block;">العد الفعلي (counted_cash):</label>
+    <input type="number" step="0.01" id="countedCashInp" class="f-input" style="width:100%;" value="${Number(sh.counted_cash || sh.expected_cash).toFixed(2)}" />
+    <button type="button" class="modal-btn" id="btnSaveShift">اعتماد الجرد وإغلاق الوردية</button>
+  `);
+  document.getElementById('btnSaveShift').onclick = () => {
+    const counted = parseFloat(document.getElementById('countedCashInp').value) || 0;
+    sh.counted_cash = counted;
+    sh.difference = +(counted - Number(sh.expected_cash)).toFixed(2);
+    sh.closed_at = stampNow();
+    pushNotification(db, `جرد وإغلاق وردية ${sh.shift_id}`, `الفرق: ${sh.difference.toFixed(2)} ج.م`, 'shift');
+    saveDB(db);
+    closeModal();
+    notify(`تم حفظ الوردية — الفرق: ${sh.difference.toFixed(2)} ج.م`);
+  };
+});
+
+document.getElementById('btnImportModal').addEventListener('click', () => {
+  openModal('استيراد أصناف ومخزون (JSON / CSV)', `
+    <p style="font-size:12px;color:#425B76;">اختر ملف JSON أو CSV مطابق لعقد البيانات (<code>item_code, barcode, name_ar, sell_price, cost_price</code>):</p>
+    <input type="file" id="importFileInp" accept=".json,.csv" style="margin-top:8px;" />
+    <div id="importStatus" style="margin-top:8px;font-size:12px;font-weight:700;color:#0F6E47;"></div>
+  `);
+  document.getElementById('importFileInp').onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      document.getElementById('importStatus').textContent = `✓ تمت قراءة الملف (${f.name}) بنجاح — جاهز للمزامنة`;
+    };
+    reader.readAsText(f);
+  };
+});
+
+window.addEventListener('storage', e => { if (e.key === CONTRACT_KEY) applyManagerSync(); });
+
+const _origHandleAction = handleAction;
+handleAction = function(act) {
+  const b = current();
+  if (act === 'save') {
+    if (!b.items.length) { notify('لا توجد أصناف لحفظ الفاتورة'); return; }
+    const db = readDB();
+    const invSeq = db.next_inv_seq || 1001;
+    const invoice_no = `F-${String(invSeq).padStart(6, '0')}`;
+    const lines = b.items.map(it => {
+      const d = CATALOG.find(x => x.id === it.id);
+      const up = unitPrice(d, it.unit);
+      return { item_code: d.code, qty: it.qty, unit_price: +up.toFixed(2), line_total: +(up * it.qty).toFixed(2) };
+    });
+    const subtotal = +lines.reduce((a, l) => a + l.line_total, 0).toFixed(2);
+    const total = +(parseFloat(document.getElementById('sumAfter').textContent) || subtotal).toFixed(2);
+    const discount = Math.max(0, +(subtotal - total).toFixed(2));
+    const delivery = document.getElementById('deliveryCheck') && document.getElementById('deliveryCheck').checked ? 'نعم' : 'لا';
+    db.invoices.unshift({
+      invoice_no, branch_id: state.branch, user_id: state.branch === 1 ? 'U-03' : 'U-04',
+      created_at: stampNow(), lines, subtotal, discount, total,
+      payment_method: 'cash', delivery, customer_id: b.customer.code
+    });
+    db.next_inv_seq = invSeq + 1;
+    const sh = (db.shifts || []).find(s => s.branch_id === state.branch);
+    if (sh) sh.expected_cash = +(Number(sh.expected_cash || 0) + total).toFixed(2);
+    pushNotification(db, `حفظ فاتورة ${invoice_no} (${total.toFixed(2)} ج.م)`, 'بيع نقدي (cash) من الكاشير', 'invoice');
+    saveDB(db);
+    b.salesToday += total;
+    b.shiftInvoices += 1;
+    b.items = []; b.paid = 0; b.discPct = 0; b.discVal = 0; b.extra = 0; b.notes = '';
+    notify(`تم حفظ الفاتورة ${invoice_no} ومزامنتها مع المدير ✓`);
+    render();
+    return;
+  }
+  _origHandleAction(act);
+};
+
+const _origRender = render;
+render = function() { _origRender(); applyManagerSync(); };
+
+initDropdown();
+render();
+</script>
+<div class="lock-overlay" id="lockOverlay">
+  <div style="font-size:48px;">🔒</div>
+  <h2>تم قفل هذا الكاشير مؤقتًا من تطبيق المدير</h2>
+  <p style="font-size:14px;color:#CBE0EE;">يرجى التواصل مع المدير أو مساعد المدير لفتح الشاشة عن بُعد.</p>
+</div>
+<script src="./firebase-config.js"></script>
+<script src="./cloud-sync.js"></script>
+<script>
+(function () {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var br = params.get('branch');
+    if ((br === '1' || br === '2') && typeof state !== 'undefined' && state.activeBranch != Number(br)) {
+      if (typeof switchBranch === 'function') switchBranch(Number(br));
+      else state.activeBranch = Number(br);
+    }
+  } catch (e) {}
+  if (window.MeshaalSync && typeof window.MeshaalSync.init === 'function') {
+    window.MeshaalSync.init(function () {
+      try { if (typeof applyManagerSync === 'function') applyManagerSync(); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>

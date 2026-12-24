@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // قواعد أمان عقد البيانات المشترك — صيدليات دكتور هاني مشعل
+    // للاستخدام التجريبي/المجاني السريع بين الفرعين وموبايل المدير.
+    // يُنصح بعد التثبيت بتفعيل Firebase Authentication وإلغاء السماح المفتوح.
+    match /meshaal_pharmacy/contract_v1 {
+      allow read: if true;
+      allow write: if request.resource.data.contract == 'meshaal_contract_v1'
+                   && request.resource.data.payload is string
+                   && request.resource.data.updated_at_ms is number;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

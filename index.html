@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صيدليات دكتور هاني مشعل — بوابة التشغيل</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0F1D3A" />
+  <link rel="icon" href="./assets/icon-192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', Tahoma, sans-serif;
+      background: linear-gradient(160deg, #0F1D3A 0%, #1D3F7C 52%, #E3F2F9 52%, #E3F2F9 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #0F1D3A;
+    }
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: #fff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 22px 55px rgba(15, 29, 58, 0.25);
+      border: 1px solid rgba(210, 171, 102, 0.45);
+    }
+    .hero {
+      background: #0F1D3A;
+      color: #fff;
+      text-align: center;
+      padding: 26px 20px 22px;
+      border-bottom: 4px solid #D2AB66;
+    }
+    .hero img {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      border: 3px solid #D2AB66;
+      object-fit: cover;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 24px; font-weight: 800; }
+    .hero p { font-size: 14px; color: #D2AB66; margin-top: 4px; font-weight: 700; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      padding: 22px;
+    }
+    .btn-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 20px 14px;
+      border-radius: 16px;
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #0F1D3A;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .btn-card:hover {
+      transform: translateY(-3px);
+      border-color: #2F7EC0;
+      box-shadow: 0 10px 24px rgba(47, 126, 192, 0.16);
+    }
+    .btn-card.manager { background: #ECFDF5; border-color: #16986A; }
+    .btn-card.cashier { background: #EFF6FF; border-color: #2F7EC0; }
+    .icon { font-size: 30px; }
+    .title { font-size: 16px; font-weight: 800; }
+    .sub { font-size: 12px; color: #475569; font-weight: 600; }
+    .footer {
+      background: #F1F5F9;
+      padding: 12px 20px;
+      font-size: 12px;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cfg-btn {
+      background: #0F1D3A;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hero">
+      <img src="./assets/logo.png" alt="شعار صيدليات دكتور هاني مشعل" />
+      <h1>صيدليات دكتور هاني مشعل</h1>
+      <p>بوابة التشغيل والربط اللحظي المجاني — عقد البيانات الموحّد</p>
+    </div>
+    <div class="grid">
+      <a class="btn-card manager" href="./manager.html">
+        <div class="icon">📱</div>
+        <div class="title">تطبيق المدير والمساعد</div>
+        <div class="sub">الطلبات، المخزون، الاعتمادات، التقارير، وسجل المراجعة</div>
+      </a>
+      <a class="btn-card cashier" href="./cashier.html?branch=1">
+        <div class="icon">💻</div>
+        <div class="title">كاشير الفرع الأول (1)</div>
+        <div class="sub">نقطة البيع بالباركود، الوردية، الاستيراد، وطباعة الإيصال</div>
+      </a>
+      <a class="btn-card cashier" href="./cashier.html?branch=2">
+        <div class="icon">🖥️</div>
+        <div class="title">كاشير الفرع الثاني (2)</div>
+        <div class="sub">نقطة البيع بالباركود، الوردية، الاستيراد، وطباعة الإيصال</div>
+      </a>
+    </div>
+    <div class="footer">
+      <span>المزامنة السحابية جاهزة عبر Firebase Spark (مجاني) + PWA</span>
+      <button class="cfg-btn" type="button" onclick="window.MeshaalSync && window.MeshaalSync.openSettingsModal()">إعدادات Firebase والنسخ الاحتياطي</button>
+    </div>
+  </div>
+  <script src="./firebase-config.js"></script>
+  <script src="./cloud-sync.js"></script>
+  <script>
+    if (window.MeshaalSync) window.MeshaalSync.init(function () {});
+  </script>
+</body>
+</html>
