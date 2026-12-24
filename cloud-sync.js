@@ -6,6 +6,8 @@
   const DOC_COLLECTION = 'meshaal_pharmacy';
   const DOC_ID = 'contract_v1';
   const FB_VER = '10.12.2';
+  // SHA-256 hash for admin settings PIN (never stored in plain text)
+  const ADMIN_PIN_HASH = 'b27343e416de122402d0e13ac658165ccaaa079335450f13124918c83618d5c3';
 
   let deviceId = 'dev_' + Math.random().toString(36).slice(2, 10);
   try {
@@ -19,11 +21,19 @@
   let pollTimer = null;
   let pushTimer = null;
   let lastRemoteTs = 0;
-  let mode = 'local'; // local | gas | firebase
-  let currentStatus = 'local'; // local | connecting | online | syncing | error
+  let mode = 'local';
+  let currentStatus = 'local';
   let lastError = '';
   let onRemoteCallback = null;
   let isApplyingRemote = false;
+
+  async function sha256Hex(str) {
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return '';
+  }
 
   function getActiveGasUrl() {
     try {
@@ -53,17 +63,15 @@
   function updatePill() {
     const pill = document.getElementById('meshaalCloudPill');
     if (!pill) return;
-    const providerLabel = mode === 'gas' ? 'Google Sheets' : mode === 'firebase' ? 'Firebase' : '';
-    const map = {
-      local: { bg: '#334155', dot: '#F59E0B', text: 'وضع محلي • اضغط للربط' },
-      connecting: { bg: '#1E3A5F', dot: '#38BDF8', text: 'جاري الاتصال بالسحابة...' },
-      online: { bg: '#0D9169', dot: '#A7F3D0', text: `متصل (${providerLabel})` },
-      syncing: { bg: '#1D4ED8', dot: '#BAE6FD', text: 'جاري المزامنة...' },
-      error: { bg: '#B91C1C', dot: '#FECACA', text: 'خطأ اتصال (محفوظ محلياً)' }
+    const dotColors = {
+      local: '#F59E0B',
+      connecting: '#38BDF8',
+      online: '#10B981',
+      syncing: '#60A5FA',
+      error: '#EF4444'
     };
-    const st = map[currentStatus] || map.local;
-    pill.style.background = st.bg;
-    pill.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${st.dot};margin-left:6px;vertical-align:middle"></span><span>${st.text}</span>`;
+    const dot = dotColors[currentStatus] || '#F59E0B';
+    pill.innerHTML = `<span style="display:block;width:9px;height:9px;border-radius:999px;background:${dot};box-shadow:0 0 6px ${dot};"></span>`;
   }
 
   function setStatus(st, err) {
@@ -104,7 +112,7 @@
       setStatus('online', '');
       refreshStatusBox();
     } catch (err) {
-      setStatus('error', err.message || 'تعذر الاتصال برابط Google Sheets');
+      setStatus('error', err.message || 'تعذر الاتصال بالخادم');
       refreshStatusBox();
     }
   }
@@ -204,10 +212,10 @@
             body: JSON.stringify(bodyObj)
           });
           const data = await res.json();
-          if (!data || !data.ok) throw new Error((data && data.error) || 'فشل الحفظ في الشيت');
+          if (!data || !data.ok) throw new Error((data && data.error) || 'فشل الحفظ');
           setStatus('online', '');
         } catch (err) {
-          setStatus('error', err.message || 'فشل الرفع إلى Google Sheets');
+          setStatus('error', err.message || 'فشل الرفع');
         }
       } else if (mode === 'firebase' && firestore) {
         try {
@@ -215,7 +223,7 @@
           await firestore.collection(DOC_COLLECTION).doc(DOC_ID).set(bodyObj, { merge: true });
           setStatus('online', '');
         } catch (err) {
-          setStatus('error', err.message || 'فشل الرفع إلى Firebase');
+          setStatus('error', err.message || 'فشل الرفع');
         }
       }
     }, 300);
@@ -224,37 +232,59 @@
   function injectUI() {
     if (document.getElementById('meshaalCloudPill')) return;
 
+    // Discreet tiny status dot icon in top-left corner (no text, no overlap)
     const pill = document.createElement('button');
     pill.id = 'meshaalCloudPill';
     pill.type = 'button';
-    pill.title = 'إعدادات المزامنة السحابية المجانية والنسخ الاحتياطي';
-    pill.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9998;border:1px solid rgba(255,255,255,0.28);color:#fff;font-family:Cairo,Tahoma,sans-serif;font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(15,29,58,0.28);direction:rtl;';
-    pill.addEventListener('click', openModal);
+    pill.setAttribute('aria-label', 'إعدادات النظام');
+    pill.style.cssText = 'position:fixed;top:6px;left:6px;z-index:9998;width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:rgba(15,29,58,0.45);border:1px solid rgba(255,255,255,0.25);border-radius:999px;cursor:pointer;padding:0;backdrop-filter:blur(4px);';
+    pill.addEventListener('click', openPinPrompt);
     document.body.appendChild(pill);
 
     const style = document.createElement('style');
-    style.textContent = '@media print { #meshaalCloudPill, #meshaalCloudModal { display:none !important; } }';
+    style.textContent = '@media print { #meshaalCloudPill, #meshaalPinModal, #meshaalCloudModal { display:none !important; } }';
     document.head.appendChild(style);
 
+    // PIN Gate Modal
+    const pinModal = document.createElement('div');
+    pinModal.id = 'meshaalPinModal';
+    pinModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:10000;background:rgba(15,29,58,0.78);align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Cairo,Tahoma,sans-serif;';
+    pinModal.innerHTML = `
+      <div style="background:#fff;width:100%;max-width:340px;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.4);color:#0F1D3A;">
+        <div style="background:#0F1D3A;color:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #D2AB66;">
+          <div style="font-weight:800;font-size:14px;">🔒 إعدادات النظام المحمية</div>
+          <button id="mpClose" type="button" style="background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+        </div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <label style="font-size:12.5px;font-weight:700;">أدخل الرقم السري للمتابعة:</label>
+          <input id="mpInput" type="password" dir="ltr" autocomplete="off" placeholder="••••••••" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;font-size:15px;font-family:monospace;text-align:center;background:#F8FAFC;" />
+          <div id="mpErr" style="font-size:12px;font-weight:700;color:#B91C1C;min-height:16px;text-align:center;"></div>
+          <button id="mpSubmit" type="button" style="background:#16986A;color:#fff;border:none;border-radius:10px;padding:10px;font-family:Cairo,sans-serif;font-weight:800;font-size:14px;cursor:pointer;">دخول</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(pinModal);
+
+    // Settings Modal (opened only after valid PIN)
     const modal = document.createElement('div');
     modal.id = 'meshaalCloudModal';
     modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,29,58,0.68);align-items:center;justify-content:center;padding:14px;direction:rtl;font-family:Cairo,Tahoma,sans-serif;';
     modal.innerHTML = `
       <div style="background:#fff;width:100%;max-width:540px;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.35);color:#0F1D3A;">
         <div style="background:#0F1D3A;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #D2AB66;">
-          <div style="font-weight:800;font-size:15px;">إعدادات الربط السحابي المجاني (Google Sheets / Firebase)</div>
+          <div style="font-weight:800;font-size:15px;">إعدادات الربط السحابي والنسخ الاحتياطي</div>
           <button id="mcClose" type="button" style="background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
         </div>
         <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;max-height:80vh;overflow:auto;">
           <div id="mcStatusBox" style="padding:9px 12px;border-radius:10px;background:#F1F5F9;font-size:12px;font-weight:700;"></div>
 
-          <label style="font-size:12px;font-weight:800;color:#0D9169;">الخيار الأسهل: رابط Google Sheets Web App (رابط واحد فقط)</label>
-          <input id="mcGasInput" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:10px;padding:9px 10px;font-family:monospace;font-size:12px;background:#F8FAFC;" />
+          <label style="font-size:12px;font-weight:800;color:#0D9169;">رابط Google Sheets Web App</label>
+          <input id="mcGasInput" type="password" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:10px;padding:9px 10px;font-family:monospace;font-size:12px;background:#F8FAFC;" />
           <button id="mcSaveGasBtn" type="button" style="background:#16986A;color:#fff;border:none;border-radius:10px;padding:9px;font-family:Cairo,sans-serif;font-weight:800;cursor:pointer;">حفظ وتفعيل الربط مع Google Sheets</button>
 
           <hr style="border:none;border-top:1px solid #E2E8F0;margin:2px 0;">
 
-          <label style="font-size:12px;font-weight:700;color:#1D3F7C;">أو خيار Firebase Firestore (للمزامنة بجزء من الثانية — JSON)</label>
+          <label style="font-size:12px;font-weight:700;color:#1D3F7C;">أو خيار Firebase Firestore (JSON)</label>
           <textarea id="mcConfigInput" rows="4" dir="ltr" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:10px;padding:8px 10px;font-family:monospace;font-size:12px;background:#F8FAFC;"></textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="mcSaveBtn" type="button" style="flex:1;min-width:120px;background:#2F7EC0;color:#fff;border:none;border-radius:10px;padding:9px;font-family:Cairo,sans-serif;font-weight:800;cursor:pointer;">تفعيل Firebase</button>
@@ -276,6 +306,27 @@
     `;
     document.body.appendChild(modal);
 
+    // PIN Gate handlers
+    const closePin = () => { pinModal.style.display = 'none'; };
+    document.getElementById('mpClose').addEventListener('click', closePin);
+    pinModal.addEventListener('click', e => { if (e.target === pinModal) closePin(); });
+
+    const verifyPin = async () => {
+      const val = document.getElementById('mpInput').value.trim();
+      const err = document.getElementById('mpErr');
+      if (!val) { err.textContent = 'من فضلك أدخل الرقم السري'; return; }
+      const hash = await sha256Hex(val);
+      if (hash && hash === ADMIN_PIN_HASH) {
+        closePin();
+        openModalUnlocked();
+      } else {
+        err.textContent = 'الرقم السري غير صحيح';
+      }
+    };
+    document.getElementById('mpSubmit').addEventListener('click', verifyPin);
+    document.getElementById('mpInput').addEventListener('keydown', e => { if (e.key === 'Enter') verifyPin(); });
+
+    // Settings Modal handlers
     document.getElementById('mcClose').addEventListener('click', () => modal.style.display = 'none');
     modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
 
@@ -292,7 +343,7 @@
         localStorage.removeItem(OVERRIDE_KEY);
       } catch {}
       msg.style.color = '#0D9169';
-      msg.textContent = 'تم الحفظ. جاري الاتصال بـ Google Sheets...';
+      msg.textContent = 'تم الحفظ. جاري الاتصال...';
       connectGas(url);
     });
 
@@ -300,6 +351,11 @@
       const msg = document.getElementById('mcMsg');
       try {
         const raw = document.getElementById('mcConfigInput').value.trim();
+        if (!raw) {
+          msg.style.color = '#475569';
+          msg.textContent = 'خانة Firebase فارغة — أنت متصل بالفعل عبر Google Sheets.';
+          return;
+        }
         const parsed = JSON.parse(raw);
         if (!parsed.apiKey || !parsed.projectId) throw new Error('يجب وجود apiKey و projectId');
         localStorage.setItem(OVERRIDE_KEY, JSON.stringify(parsed));
@@ -370,20 +426,27 @@
     const box = document.getElementById('mcStatusBox');
     if (!box) return;
     if (mode === 'local') {
-      box.textContent = 'الحالة الحالية: وضع محلي (localStorage). الصق رابط Google Sheets Web App أو إعدادات Firebase لتفعيل المزامنة بين الفرعين وموبايل المدير.';
+      box.textContent = 'الحالة الحالية: وضع محلي (localStorage).';
     } else if (currentStatus === 'online') {
       box.textContent = mode === 'gas'
-        ? 'الحالة الحالية: متصل مباشرة بشيت جوجل (تحديث تلقائي كل 5 ثوانٍ + رفع فوري).'
+        ? 'الحالة الحالية: متصل مباشرة بقاعدة البيانات (تحديث كل 5 ثوانٍ + رفع فوري).'
         : 'الحالة الحالية: متصل لحظياً بـ Firebase Firestore.';
     } else if (currentStatus === 'error') {
-      box.textContent = `الحالة الحالية: خطأ اتصال (${lastError || 'تحقق من الرابط أو الصلاحيات'}). البيانات محفوظة محلياً.`;
+      box.textContent = `الحالة الحالية: خطأ اتصال (${lastError || 'تحقق من الرابط'}). البيانات محفوظة محلياً.`;
     } else {
       box.textContent = `الحالة الحالية: ${currentStatus}`;
     }
   }
 
-  function openModal() {
+  function openPinPrompt() {
     injectUI();
+    document.getElementById('mpInput').value = '';
+    document.getElementById('mpErr').textContent = '';
+    document.getElementById('meshaalPinModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('mpInput').focus(), 80);
+  }
+
+  function openModalUnlocked() {
     const modal = document.getElementById('meshaalCloudModal');
     const gas = getActiveGasUrl();
     const cfg = getActiveFirebaseConfig();
@@ -417,7 +480,7 @@
   window.MeshaalSync = {
     init,
     push,
-    openSettingsModal: openModal,
+    openSettingsModal: openPinPrompt,
     isCloudReady: () => currentStatus === 'online',
     getStatus: () => currentStatus
   };
