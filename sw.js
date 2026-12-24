@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meshaal-pos-v2';
+const CACHE_NAME = 'meshaal-pos-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,9 @@ const ASSETS = [
   './firebase-config.js',
   './cloud-sync.js',
   './manifest.json',
+  './manifest-manager.json',
+  './manifest-cashier1.json',
+  './manifest-cashier2.json',
   './assets/logo.png',
   './assets/icon-192.png',
   './assets/icon-512.png'

@@ -1,0 +1,27 @@
+{
+  "name": "كاشير فرع 2 — صيدليات د. هاني مشعل",
+  "short_name": "كاشير فرع 2",
+  "description": "نقطة بيع كاشير الفرع الثاني",
+  "start_url": "./cashier.html?branch=2",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0F1D3A",
+  "theme_color": "#0F1D3A",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

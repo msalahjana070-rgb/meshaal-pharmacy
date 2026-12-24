@@ -1039,7 +1039,16 @@
   .req-approve-btn:hover { filter: brightness(1.08); }
 </style>
 
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" id="appManifest" href="./manifest-cashier1.json" />
+  <script>
+    (function(){
+      try {
+        var b = new URLSearchParams(location.search).get('branch');
+        var el = document.getElementById('appManifest');
+        if (el && b === '2') el.href = './manifest-cashier2.json';
+      } catch(e){}
+    })();
+  </script>
   <meta name="theme-color" content="#0F1D3A" />
   <link rel="icon" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
